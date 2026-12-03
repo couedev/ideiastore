@@ -1,4 +1,7 @@
+"use client";
+
 import { Plus, ShieldCheck } from "lucide-react";
+import { useActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import styles from "./atividades-after-offer.module.css";
 
 const questions = [
@@ -25,6 +28,9 @@ const questions = [
 ];
 
 export default function AtividadesAfterOffer() {
+  const quiz = useActivitiesQuiz();
+  const isProfessional = quiz?.relationship === "patients";
+
   return (
     <>
       <section className={styles.guaranteeSection} id="garantia" aria-labelledby="guarantee-title">
@@ -61,14 +67,20 @@ export default function AtividadesAfterOffer() {
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
             <strong>Atividades Bilaterais</strong>
-            <p>Movimento, atenção e coordenação para praticar no seu ritmo.</p>
+            <p>
+              {isProfessional
+                ? "Atividades imprimíveis para selecionar e adaptar à sua prática profissional."
+                : "Movimento, atenção e coordenação para praticar no seu ritmo."}
+            </p>
           </div>
           <nav className={styles.footerNav} aria-label="Links do rodapé">
             <a href="#oferta">Ver planos</a>
             <a href="#garantia">Garantia</a>
             <a href="#duvidas">Perguntas frequentes</a>
           </nav>
-          <small className={styles.copyright}>Material digital para pessoas idosas</small>
+          <small className={styles.copyright}>
+            {isProfessional ? "Material digital complementar para profissionais" : "Material digital para pessoas idosas"}
+          </small>
         </div>
       </footer>
     </>

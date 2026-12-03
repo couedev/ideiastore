@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import styles from "./atividades-carousel.module.css";
 import AtividadesPersonalizedTitle from "./atividades-personalized-title";
 
@@ -27,11 +30,18 @@ const varietyImages = [
 ];
 
 export default function AtividadesCarousel() {
+  const quiz = useActivitiesQuiz();
+  const isProfessional = quiz?.relationship === "patients";
+
   return (
     <section className={styles.section} aria-labelledby="sheets-title">
       <div className={styles.intro}>
         <p className={styles.eyebrow}>Conheça o material</p>
-        <h2 id="sheets-title">Veja as folhas <span>que você vai receber</span> na prática!</h2>
+        <h2 id="sheets-title">
+          {isProfessional
+            ? <>Veja as folhas que você pode <span>selecionar para seus atendimentos</span></>
+            : <>Veja as folhas <span>que você vai receber</span> na prática!</>}
+        </h2>
       </div>
 
       <div className={styles.carouselWindow} role="region" aria-label="Prévia das folhas de atividades bilaterais">
@@ -50,13 +60,18 @@ export default function AtividadesCarousel() {
 
       <div className={styles.readyBlock} aria-labelledby="ready-title">
         <p className={styles.readyEyebrow}>Fácil de colocar em prática</p>
-        <h3 id="ready-title">Todas as atividades já vêm prontas para usar</h3>
+        <h3 id="ready-title">
+          {isProfessional ? "Folhas prontas para escolher e levar ao atendimento" : "Todas as atividades já vêm prontas para usar"}
+        </h3>
         <ol className={styles.readySteps}>
           <li><span>01</span><strong>Escolha a atividade</strong></li>
           <li><span>02</span><strong>Imprima a folha</strong></li>
           <li>
             <span>03</span>
-            <div><strong>Pratique com a pessoa idosa</strong><small>Estimule movimento, atenção e coordenação juntos.</small></div>
+            <div>
+              <strong>{isProfessional ? "Adapte ao seu atendimento" : "Pratique com a pessoa idosa"}</strong>
+              <small>{isProfessional ? "Considere o perfil e os objetivos de cada paciente." : "Estimule movimento, atenção e coordenação juntos."}</small>
+            </div>
           </li>
         </ol>
       </div>

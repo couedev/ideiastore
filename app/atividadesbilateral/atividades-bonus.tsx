@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import styles from "./atividades-bonus.module.css";
 
 const bonuses = [
@@ -25,13 +28,16 @@ const bonuses = [
 ];
 
 export default function AtividadesBonus() {
+  const quiz = useActivitiesQuiz();
+  const isProfessional = quiz?.relationship === "patients";
+
   return (
     <section className={styles.section} aria-labelledby="bonus-title">
       <div className={styles.content}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>Conteúdo extra incluído</p>
-          <h2 id="bonus-title">E não para por aí... tem mais!</h2>
-          <p>Você também vai receber <strong>4 bônus exclusivos</strong></p>
+          <p className={styles.eyebrow}>{isProfessional ? "Mais recursos para sua prática" : "Conteúdo extra incluído"}</p>
+          <h2 id="bonus-title">{isProfessional ? "Mais variedade para compor suas propostas" : "E não para por aí... tem mais!"}</h2>
+          <p>{isProfessional ? "O plano completo também inclui" : "Você também vai receber"} <strong>4 bônus exclusivos</strong></p>
         </div>
 
         <div className={styles.grid}>

@@ -12,8 +12,8 @@ import AtividadesOffer from "./atividades-offer";
 import AtividadesPromoBanner from "./atividades-promo-banner";
 
 export const metadata: Metadata = {
-  title: "Atividades Bilaterais para Pessoas Idosas",
-  description: "Conheça atividades bilaterais para exercitar o cérebro de pessoas idosas.",
+  title: "Atividades Bilaterais para Imprimir",
+  description: "Conheça atividades bilaterais para idosos, familiares e profissionais que atendem pessoas idosas.",
 };
 
 export default function AtividadesBilateraisPage() {

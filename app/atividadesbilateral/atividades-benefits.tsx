@@ -1,4 +1,7 @@
+"use client";
+
 import { ArrowLeftRight, BadgeCheck, Brain, Printer } from "lucide-react";
+import { useActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import styles from "./atividades-benefits.module.css";
 
 const benefits = [
@@ -25,10 +28,15 @@ const benefits = [
 ];
 
 export default function AtividadesBenefits() {
+  const quiz = useActivitiesQuiz();
+  const isProfessional = quiz?.relationship === "patients";
+
   return (
     <section className={styles.section} aria-labelledby="benefits-title">
       <div className={styles.content}>
-        <h2 id="benefits-title">O que os exercícios bilaterais oferecem:</h2>
+        <h2 id="benefits-title">
+          {isProfessional ? "Como o material pode apoiar sua prática:" : "O que os exercícios bilaterais oferecem:"}
+        </h2>
 
         <div className={styles.grid}>
           {benefits.map(({ icon: Icon, title, description }) => (
@@ -36,7 +44,13 @@ export default function AtividadesBenefits() {
               <Icon className={styles.icon} size={25} strokeWidth={2.2} aria-hidden="true" />
               <div>
                 <h3>{title}</h3>
-                <p>{description}</p>
+                <p>
+                  {isProfessional && title === "Aplicação simples e prática"
+                    ? "Escolha as folhas que fazem sentido para os objetivos do atendimento e adapte a condução a cada paciente."
+                    : isProfessional && title === "Prontas para imprimir"
+                      ? "Mais de 100 folhas para selecionar, imprimir e usar como recurso complementar."
+                      : description}
+                </p>
               </div>
             </article>
           ))}

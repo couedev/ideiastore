@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import carouselStyles from "./atividades-carousel.module.css";
 import styles from "./atividades-next-section.module.css";
 
@@ -17,23 +20,34 @@ const previewImages = [
 ];
 
 export default function AtividadesNextSection() {
+  const quiz = useActivitiesQuiz();
+  const isProfessional = quiz?.relationship === "patients";
+
   return (
     <>
       <section className={styles.messageSection} aria-labelledby="message-title">
         <div className={styles.messageCard}>
-          <p className={styles.eyebrow}>Cada movimento conta</p>
-          <h2 id="message-title">A dificuldade motora não precisa impedir novos momentos de conexão.</h2>
+          <p className={styles.eyebrow}>{isProfessional ? "Recursos para sua atuação" : "Cada movimento conta"}</p>
+          <h2 id="message-title">
+            {isProfessional
+              ? "Mais opções para compor atividades bilaterais nos seus atendimentos."
+              : "A dificuldade motora não precisa impedir novos momentos de conexão."}
+          </h2>
           <p className={styles.messageCopy}>
-            Acompanhe a pessoa idosa no ritmo dela e transforme cada atividade em um momento de estímulo e presença.
+            {isProfessional
+              ? "Explore propostas prontas para imprimir e escolha como adaptá-las aos objetivos e ao ritmo de cada paciente."
+              : "Acompanhe a pessoa idosa no ritmo dela e transforme cada atividade em um momento de estímulo e presença."}
           </p>
-          <Link className={styles.cta} href="/atividadesbilateral#oferta">Quero os exercícios agora</Link>
+          <Link className={styles.cta} href="/atividadesbilateral#oferta">
+            {isProfessional ? "Ver material para minha prática" : "Quero os exercícios agora"}
+          </Link>
         </div>
       </section>
 
       <section className={styles.previewSection} aria-labelledby="new-activities-title">
         <div className={styles.previewIntro}>
-          <p className={styles.eyebrow}>Mais possibilidades para praticar</p>
-          <h2 id="new-activities-title">Novas atividades para 2027</h2>
+          <p className={styles.eyebrow}>{isProfessional ? "Mais opções para seus atendimentos" : "Mais possibilidades para praticar"}</p>
+          <h2 id="new-activities-title">{isProfessional ? "Amplie a variedade de propostas" : "Novas atividades para 2027"}</h2>
         </div>
         <div className={carouselStyles.carouselWindow} role="region" aria-label="Prévia das novas atividades para 2027">
           <div className={carouselStyles.carouselTrack}>

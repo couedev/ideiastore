@@ -4,7 +4,7 @@ import FunilAtividades from "./funil-atividades";
 
 export const metadata: Metadata = {
   title: "Monte seu plano de atividades bilaterais",
-  description: "Responda algumas perguntas e conheça atividades bilaterais para pessoas idosas.",
+  description: "Responda algumas perguntas e conheça atividades bilaterais para sua família ou sua prática profissional.",
 };
 
 export default function FunilPage() {

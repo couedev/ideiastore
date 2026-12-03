@@ -1,58 +1,17 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
+import { useActivitiesQuiz, type SavedActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import styles from "./atividades-hero.module.css";
 
-const storageKey = "atividades-bilaterais-quiz";
-const relationships = ["self", "mother", "father", "grandparents", "other"] as const;
-type Relationship = (typeof relationships)[number];
-
-type SavedQuiz = {
-  relationship: Relationship;
-  personName: string;
-};
-
-function isRelationship(value: unknown): value is Relationship {
-  return typeof value === "string" && relationships.includes(value as Relationship);
-}
-
-function getQuizSnapshot() {
-  try {
-    return window.sessionStorage.getItem(storageKey)
-      ?? window.localStorage.getItem(storageKey);
-  } catch {
-    return null;
-  }
-}
-
-function subscribeToQuizChanges(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
-  return () => window.removeEventListener("storage", onStoreChange);
-}
-
-function readQuizData(rawData: string | null): SavedQuiz | null {
-  try {
-    if (!rawData) return null;
-
-    const value: unknown = JSON.parse(rawData);
-    if (!value || typeof value !== "object") return null;
-
-    const data = value as Record<string, unknown>;
-    if (!isRelationship(data.relationship)) return null;
-
-    return {
-      relationship: data.relationship,
-      personName: typeof data.personName === "string" ? data.personName.trim() : "",
-    };
-  } catch {
-    return null;
-  }
-}
-
-function getPersonalizedOpening(quiz: SavedQuiz | null) {
+function getPersonalizedOpening(quiz: SavedActivitiesQuiz | null) {
   if (!quiz) return "Seu plano de atividades está pronto!";
+
+  if (quiz.relationship === "patients") {
+    const area = quiz.practiceAreaLabel ?? "sua área de atuação";
+    return `Materiais para apoiar sua prática em ${area.toLowerCase()}`;
+  }
 
   const named = quiz.personName ? `, ${quiz.personName}` : "";
   switch (quiz.relationship) {
@@ -72,8 +31,8 @@ function getPersonalizedOpening(quiz: SavedQuiz | null) {
 }
 
 export default function AtividadesHero() {
-  const quizSnapshot = useSyncExternalStore(subscribeToQuizChanges, getQuizSnapshot, () => null);
-  const quiz = readQuizData(quizSnapshot);
+  const quiz = useActivitiesQuiz();
+  const isProfessional = quiz?.relationship === "patients";
 
   return (
     <div className={styles.page}>
@@ -90,14 +49,21 @@ export default function AtividadesHero() {
           </h1>
 
           <p className={styles.subtitle}>
-            Para exercitar a <span>coordenação motora</span> e estimular o <span>cérebro</span> na terceira idade.
+            {isProfessional ? (
+              <>
+                Atividades bilaterais para selecionar e adaptar ao trabalho com <span>pacientes</span>.
+                {quiz.ageLabel ? <> Faixa etária média informada: <span>{quiz.ageLabel.toLowerCase()}</span>.</> : null}
+              </>
+            ) : (
+              <>Para exercitar a <span>coordenação motora</span> e estimular o <span>cérebro</span> na terceira idade.</>
+            )}
           </p>
 
           <div className={styles.mockupSpace}>
             <Image
               className={styles.mockupImage}
               src="/mockup-idoso.webp"
-              alt="Mockup das atividades bilaterais para pessoas idosas"
+              alt="Prévia das folhas de atividades bilaterais para imprimir"
               fill
               sizes="(max-width: 520px) 100vw, 620px"
               preload
@@ -105,11 +71,14 @@ export default function AtividadesHero() {
           </div>
 
           <p className={styles.description}>
-            Você receberá mais de 100 folhas de exercícios bilaterais, com propostas que envolvem os dois lados do corpo e desafiam o cérebro com movimentos, atenção e coordenação.
+            {isProfessional
+              ? "Tenha mais de 100 folhas prontas para imprimir e escolha propostas com movimentos bilaterais, atenção e coordenação de acordo com os objetivos do atendimento."
+              : "Você receberá mais de 100 folhas de exercícios bilaterais, com propostas que envolvem os dois lados do corpo e desafiam o cérebro com movimentos, atenção e coordenação."}
           </p>
 
           <a className={styles.cta} href="#oferta">
-            Quero conhecer a oferta <ArrowDown size={19} aria-hidden="true" />
+            {isProfessional ? "Ver recursos para minha prática" : "Quero conhecer a oferta"}
+            <ArrowDown size={19} aria-hidden="true" />
           </a>
         </div>
       </section>
