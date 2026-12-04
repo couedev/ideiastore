@@ -1,0 +1,124 @@
+.section {
+  overflow: hidden;
+  padding: 76px 0 82px;
+  background: #fff;
+  color: #18181b;
+}
+
+.intro {
+  width: min(100% - 40px, 760px);
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.intro h2 {
+  margin: 0;
+  font-size: clamp(29px, 5vw, 47px);
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  line-height: 1.12;
+  text-transform: uppercase;
+}
+
+.intro h2 span {
+  color: #d97706;
+}
+
+.description {
+  max-width: 760px;
+  margin: 12px auto 0;
+  color: #52525b;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.carouselWindow {
+  overflow: hidden;
+  padding: 6px 0 22px;
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+
+.carouselTrack {
+  display: flex;
+  width: max-content;
+  animation: carousel 42s linear infinite;
+}
+
+.carouselGroup {
+  display: flex;
+  gap: 18px;
+  padding-right: 18px;
+}
+
+.mainImageFrame {
+  position: relative;
+  width: clamp(215px, 22vw, 270px);
+  aspect-ratio: 3 / 4;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #f4f4f5;
+  box-shadow: 0 14px 32px #18181b14;
+}
+
+.mainImage {
+  object-fit: contain;
+}
+
+@keyframes carousel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 540px) {
+  .section {
+    padding: 62px 0 68px;
+  }
+
+  .intro {
+    width: min(100% - 32px, 420px);
+    margin-bottom: 30px;
+  }
+
+  .intro h2 {
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+
+  .carouselGroup {
+    gap: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carouselTrack {
+    animation: none;
+  }
+
+  .carouselWindow {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .carouselGroup[aria-hidden='true'] {
+    display: none;
+  }
+}
