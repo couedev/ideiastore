@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Gift } from "lucide-react";
 import styles from "./atividades-exit-offer.module.css";
 
-const checkoutUrl = "https://pay.sereja.com.br/checkout/I7SjaCSW?p=promo5";
+const checkoutUrl = "https://pay.sereja.com.br/checkout/d-AUK3fJ?p=promo5";
 
 export default function AtividadesExitOffer() {
   const router = useRouter();

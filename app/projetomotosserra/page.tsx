@@ -36,8 +36,8 @@ import {
 // TROQUE ESTES LINKS PELOS SEUS LINKS DE CHECKOUT
 // Ex: Hotmart, Kiwify, Yampi, etc.
 // ============================================================
-const CHECKOUT_BASICO = 'https://pay.hotmart.com/SEU-LINK-BASICO';
-const CHECKOUT_COMPLETO = 'https://pay.hotmart.com/SEU-LINK-COMPLETO';
+const CHECKOUT_BASICO = 'https://pay.sereja.com.br/checkout/d-AUK3fJ?p=promo10';
+const CHECKOUT_COMPLETO = 'https://pay.sereja.com.br/checkout/d-AUK3fJ';
 const WHATSAPP_SUPORTE = 'https://wa.me/5500000000000';
 
 const DIAGNOSTICOS = [
