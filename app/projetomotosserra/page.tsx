@@ -789,15 +789,14 @@ export default function ProjetoMotosserra() {
       {/* GARANTIA */}
       <section className="px-4 py-12 sm:px-6">
         <div className="mx-auto grid max-w-5xl items-center gap-6 rounded-3xl border bg-white p-6 shadow-sm sm:p-8 md:grid-cols-[auto_1fr]">
-          {/* ESPAÇO DO SELO DE GARANTIA */}
-          <div className="mx-auto flex h-36 w-36 flex-col items-center justify-center gap-1 rounded-full border-2 border-dashed border-emerald-600/40 bg-emerald-50 text-center">
-            <ShieldCheck className="h-8 w-8 text-emerald-700" />
-            <p className="text-xs font-black leading-tight text-emerald-800">
-              SELO DE GARANTIA
-              <br />
-              15 DIAS
-            </p>
-            <p className="text-[10px] text-zinc-500">Espaço para o selo</p>
+          <div className="relative mx-auto h-36 w-36">
+            <Image
+              src="/selo-garantia-15-dias-C8NroDQo.avif"
+              alt="Selo de garantia de 15 dias"
+              fill
+              sizes="144px"
+              className="object-contain"
+            />
           </div>
           <div>
             <h2 className="text-2xl font-black sm:text-3xl">Garantia de 15 dias</h2>
