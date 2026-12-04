@@ -172,13 +172,15 @@ function formatTempo(ms: number) {
 export default function ProjetoMotosserra() {
   const [faqAberto, setFaqAberto] = useState<number | null>(0);
   const [tempoRestante, setTempoRestante] = useState({ h: '23', m: '59', s: '59' });
-
-  const hoje = new Date().toLocaleDateString('pt-BR');
+  const [hoje, setHoje] = useState('');
+  const [anoAtual, setAnoAtual] = useState<number | null>(null);
 
   // Contagem regressiva até o fim do dia. Ajuda na conversão.
   useEffect(() => {
     const atualizar = () => {
       const agora = new Date();
+      setHoje(agora.toLocaleDateString('pt-BR'));
+      setAnoAtual(agora.getFullYear());
       const fimDoDia = new Date(agora);
       fimDoDia.setHours(23, 59, 59, 999);
       setTempoRestante(formatTempo(fimDoDia.getTime() - agora.getTime()));
@@ -195,7 +197,7 @@ export default function ProjetoMotosserra() {
         <span className="mr-1 inline-flex align-middle">
           <Zap className="h-4 w-4" />
         </span>
-        Oferta especial disponível apenas hoje {hoje}
+        Oferta especial disponível apenas hoje{hoje ? ` ${hoje}` : ''}
         <span className="mx-2 hidden sm:inline">•</span>
         <span className="mt-1 block sm:mt-0 sm:inline">
           <Clock className="mr-1 inline h-4 w-4" />
@@ -642,8 +644,8 @@ export default function ProjetoMotosserra() {
             Garanta enquanto o Plano Completo está em promoção
           </h2>
           <p className="mt-2 text-center text-zinc-600">
-            Válido somente hoje, <strong>{hoje}</strong> · 🔥 Última chance, a oferta termina
-            hoje!
+            Válido somente hoje{hoje ? <>, <strong>{hoje}</strong></> : null} · 🔥 Última
+            chance, a oferta termina hoje!
           </p>
 
           {/* Contador */}
@@ -930,7 +932,9 @@ export default function ProjetoMotosserra() {
             WhatsApp
           </a>
         </p>
-        <p className="mt-2">© {new Date().getFullYear()} • Todos os direitos reservados.</p>
+        <p className="mt-2">
+          © {anoAtual ? `${anoAtual} • ` : ''}Todos os direitos reservados.
+        </p>
       </footer>
 
       {/* BARRA FIXA: CONVERSÃO MOBILE */}
