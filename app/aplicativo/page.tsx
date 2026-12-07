@@ -104,9 +104,13 @@ export default function AplicativoPage() {
 
   return (
     <>
-    <main className={`flex min-h-screen items-center justify-center bg-background px-5 pt-10 text-foreground ${passwordSetup === "complete" ? "pb-32" : "pb-10"}`}>
+    <main className={`flex min-h-screen items-center justify-center text-foreground ${showingMusic
+      ? "bg-white px-0 pt-0 sm:bg-background sm:px-5 sm:pt-10"
+      : "bg-background px-5 pt-10"} ${passwordSetup === "complete" ? "pb-32" : "pb-10"}`}>
       <section
-        className={`w-full rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10 ${passwordSetup === "complete" ? (showingMusic ? "max-w-4xl" : "max-w-3xl") : "max-w-lg"}`}
+        className={showingMusic && passwordSetup === "complete"
+          ? "min-h-screen w-full max-w-4xl bg-white p-4 sm:min-h-0 sm:rounded-[2rem] sm:border sm:border-[#15362C]/10 sm:p-10 sm:shadow-[0_24px_80px_rgba(21,54,44,0.10)]"
+          : `w-full rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10 ${passwordSetup === "complete" ? "max-w-3xl" : "max-w-lg"}`}
         aria-live="polite"
       >
         <div className={`mb-8 flex items-center ${showingMusic ? "gap-4 sm:gap-5" : "gap-3"}`}>

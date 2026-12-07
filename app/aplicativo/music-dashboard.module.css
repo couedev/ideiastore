@@ -431,26 +431,26 @@
   .listHeader { gap: 9px; margin-top: 24px; }
   .listHeader h2 { font-size: 11px; }
   .refresh { min-height: 36px; padding: 0 9px; font-size: 11px; }
-  .card { border-radius: 21px; }
-  .cardTop { align-items: flex-start; gap: 12px; }
-  .recordIcon { width: 56px; height: 56px; border-radius: 17px; }
+  .card { padding: 14px; border-radius: 20px; }
+  .cardTop { align-items: flex-start; gap: 10px; }
+  .recordIcon { width: 48px; height: 48px; border-radius: 15px; }
   .cardEyebrow { padding: 6px 9px; font-size: 9px; }
   .people { font-size: 12px; }
   .progress { gap: 6px; margin: 22px 0 18px; }
   .progress li { min-height: 56px; flex-direction: column; gap: 5px; padding: 7px 4px; font-size: 10px; }
-  .trackMedia { grid-template-columns: minmax(78px, 100px) minmax(0, 1fr); gap: 12px; }
-  .albumArt { border-radius: 13px; }
-  .trackHeading { gap: 6px; margin-bottom: 12px; }
-  .duration { font-size: 11px; }
-  .controls { gap: 8px; margin-top: 9px; }
-  .controlButton { width: 32px; height: 34px; }
-  .playRound { width: 46px; height: 46px; }
+  .trackCard { padding: 11px; border-radius: 18px; }
+  .trackMedia { grid-template-columns: 82px minmax(0, 1fr); column-gap: 12px; row-gap: 10px; align-items: start; }
+  .albumArt { width: 82px; height: 82px; grid-column: 1; grid-row: 1; border-radius: 13px; }
+  .playerContent { display: contents; }
+  .trackHeading { min-width: 0; min-height: 82px; grid-column: 2; grid-row: 1; flex-direction: column; justify-content: center; gap: 3px; margin: 0; }
+  .trackName h3 { font-size: 15px; }
+  .duration { padding: 0; font-size: 11px; }
+  .seekBar { grid-column: 1 / -1; grid-row: 2; }
+  .timeLabels { grid-column: 1 / -1; grid-row: 3; margin-top: -7px; }
+  .controls { grid-column: 1 / -1; grid-row: 4; gap: 13px; margin-top: 2px; }
+  .controlButton { width: 35px; height: 36px; }
+  .playRound { width: 48px; height: 48px; }
   .trackActions { gap: 8px; margin-top: 13px; }
   .listenButton, .downloadButton { min-height: 48px; gap: 6px; padding: 8px; border-radius: 12px; font-size: 12px; }
   .lyrics summary { min-height: 58px; padding: 10px 13px; font-size: 13px; }
-}
-
-@media (max-width: 370px) {
-  .trackMedia { grid-template-columns: 1fr; }
-  .albumArt { width: min(100%, 180px); justify-self: center; }
 }

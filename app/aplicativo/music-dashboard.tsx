@@ -60,6 +60,12 @@ function formatTime(seconds: number) {
   return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, "0")}`;
 }
 
+function orderTitle(familyName: string) {
+  const name = familyName.trim().replace(/^fam[ií]lia\s+/i, "");
+  if (!name) return "Sua música de Natal";
+  return `Natal da família ${name.charAt(0).toLocaleUpperCase("pt-BR")}${name.slice(1)}`;
+}
+
 function TrackPlayer({
   orderId,
   albumTitle,
@@ -81,7 +87,7 @@ function TrackPlayer({
   const [playbackError, setPlaybackError] = useState(false);
   const audioUrl = `/api/musica-natal/audio?pedido=${encodeURIComponent(orderId)}&faixa=${encodeURIComponent(track.id)}`;
   const versionLabel = total > 1 ? `Versão ${index + 1}` : "Sua música";
-  const trackTitle = track.title || albumTitle;
+  const trackTitle = albumTitle;
 
   function togglePlayback() {
     const audio = audioRef.current;
@@ -211,7 +217,7 @@ function TrackPlayer({
 function MusicCard({ order }: { order: MusicOrderView }) {
   const ready = order.audioStatus === "ready";
   const lyricsReady = order.lyricsStatus === "ready" && Boolean(order.lyrics);
-  const title = order.familyName ? `Natal da família ${order.familyName}` : "Sua música de Natal";
+  const title = orderTitle(order.familyName);
   const audioTracks = order.audioTracks.length ? order.audioTracks : order.durationSeconds
     ? [{ id: "legacy", title, durationSeconds: order.durationSeconds }]
     : [];
