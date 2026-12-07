@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import styles from "./quiz-funnel.module.css";
 
-type QuizScreen = "welcome" | "count" | "names" | "details" | "loading" | "offer";
+type QuizScreen = "welcome" | "count" | "names" | "details" | "family" | "loading" | "offer";
 
 const checkoutUrl = "https://pay.sereja.com.br/checkout/KYaHLU_M";
 
@@ -44,11 +44,12 @@ export default function QuizFunnel() {
     return () => window.clearTimeout(timeout);
   }, [screen]);
 
-  const stepCount = memberCount + 3;
+  const stepCount = memberCount + 4;
   const currentStep = screen === "count" ? 1
     : screen === "names" ? 2
       : screen === "details" ? personIndex + 3
-        : screen === "offer" ? stepCount
+        : screen === "family" ? memberCount + 3
+          : screen === "offer" ? stepCount
         : 0;
   const progress = currentStep ? (currentStep / stepCount) * 100 : 0;
   const currentName = names[personIndex]?.trim() || "essa pessoa";
@@ -79,9 +80,11 @@ export default function QuizFunnel() {
       checkoutAbort.current = null;
       checkoutInProgress.current = false;
       setCheckoutBusy(false);
+      setScreen("family");
+      setCheckoutError("");
+    } else if (screen === "family") {
       setScreen("details");
       setPersonIndex(Math.max(0, memberCount - 1));
-      setCheckoutError("");
     } else if (screen === "details" && personIndex > 0) {
       setPersonIndex((current) => current - 1);
     } else if (screen === "details") {
@@ -120,6 +123,16 @@ export default function QuizFunnel() {
       return;
     }
 
+    setScreen("family");
+  }
+
+  function continueWithFamilyName() {
+    setFamilyName((current) => current.trim());
+    setScreen("loading");
+  }
+
+  function skipFamilyName() {
+    setFamilyName("");
     setScreen("loading");
   }
 
@@ -359,7 +372,36 @@ export default function QuizFunnel() {
 
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={continueWithDetails} disabled={!detailReady}>
-              {personIndex < memberCount - 1 ? "Continuar" : "Preparar minha música"}
+              Continuar
+            </button>
+          </div>
+        )}
+
+        {screen === "family" && (
+          <div className={`${styles.content} ${styles.familyNameStep}`}>
+            <p className={styles.eyebrow}>Um toque pessoal</p>
+            <h1 id="quiz-title" className={styles.title}>Quer dar um nome à sua família?</h1>
+            <p className={styles.description}>
+              Se quiser, inclua o sobrenome ou nome pelo qual vocês são conhecidos. Vamos usá-lo na letra da música.
+            </p>
+            <label className={styles.field} htmlFor="music-family-name">
+              <span>Nome da família <span className={styles.optional}>(opcional)</span></span>
+              <input
+                className={styles.input}
+                id="music-family-name"
+                type="text"
+                maxLength={80}
+                autoComplete="off"
+                placeholder="Ex.: Família Almeida"
+                value={familyName}
+                onChange={(event) => setFamilyName(event.target.value)}
+              />
+            </label>
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={continueWithFamilyName}>
+              Continuar
+            </button>
+            <button className={styles.secondaryButton} type="button" onClick={skipFamilyName}>
+              Pular esta etapa
             </button>
           </div>
         )}
@@ -396,19 +438,6 @@ export default function QuizFunnel() {
                 <li>Com os detalhes que tornam cada pessoa especial</li>
                 <li>Letra e música preparadas após a aprovação da compra</li>
               </ul>
-              <label className={styles.offerFamilyField} htmlFor="music-family-name">
-                Nome da família (opcional)
-                <input
-                  className={styles.input}
-                  id="music-family-name"
-                  type="text"
-                  maxLength={80}
-                  autoComplete="off"
-                  placeholder="Ex.: Família Oliveira"
-                  value={familyName}
-                  onChange={(event) => setFamilyName(event.target.value)}
-                />
-              </label>
               <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => void openCheckout()} disabled={checkoutBusy}>
                 {checkoutBusy ? "Preparando checkout..." : "Criar minha música por R$ 17"}
               </button>

@@ -71,7 +71,7 @@
 }
 
 .backButton:hover { border-color: #D5C6A9; background: #FBF6EB; }
-.backButton:focus-visible, .counterButton:focus-visible, .primaryButton:focus-visible, .suggestion:focus-visible { outline: 3px solid #A51F3270; outline-offset: 3px; }
+.backButton:focus-visible, .counterButton:focus-visible, .primaryButton:focus-visible, .secondaryButton:focus-visible, .suggestion:focus-visible { outline: 3px solid #A51F3270; outline-offset: 3px; }
 
 .progress { padding: 0 50px 9px; }
 .progressMeta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: #82796E; font-size: 11px; font-weight: 650; }
@@ -129,6 +129,7 @@
 
 .nameGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 26px; }
 .field { display: flex; min-width: 0; flex-direction: column; gap: 8px; color: #4B574F; font-size: 12px; font-weight: 700; }
+.optional { color: #82796E; font-size: 11px; font-weight: 500; }
 .input, .textarea { width: 100%; border: 1px solid #E4DDD2; border-radius: 14px; outline: 0; background: #FFFFFF; color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; transition: border-color 160ms ease, box-shadow 160ms ease; }
 .input { height: 50px; padding: 0 14px; }
 .textarea { min-height: 132px; resize: vertical; padding: 14px 15px; line-height: 1.6; }
@@ -148,6 +149,10 @@
 .suggestion:hover { border-color: #D7A7AC; background: #F9EBEC; }
 
 .loading { padding-top: 76px; text-align: center; }
+.familyNameStep { text-align: center; }
+.familyNameStep .field { max-width: 470px; margin: 28px auto 0; text-align: left; }
+.secondaryButton { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: transparent; color: #716B61; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.secondaryButton:hover { color: #7C1727; text-decoration: underline; }
 .loaderSpinner { width: 66px; height: 66px; margin: 0 auto 30px; border: 5px solid #F0DEDF; border-top-color: #A51F32; border-radius: 50%; animation: spin 850ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loadingTrack { height: 6px; overflow: hidden; margin: 28px auto 0; border-radius: 99px; background: #ECE8DE; }
@@ -166,7 +171,6 @@
 .offerPrice span { font-size: 26px; font-weight: 700; }
 .offerPayment { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 .offerList { display: grid; gap: 10px; margin: 24px 0 0; padding-left: 20px; color: var(--ink); font-size: 13px; line-height: 1.5; }
-.offerFamilyField { display: flex; flex-direction: column; gap: 8px; margin-top: 23px; color: #4B574F; font-size: 12px; font-weight: 700; }
 .offerCard .primaryButton { margin-top: 25px; }
 
 @media (max-width: 620px) {
