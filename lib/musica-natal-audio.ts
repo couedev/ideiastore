@@ -64,10 +64,17 @@ async function patchOrder(id: string, filters: Record<string, string>, fields: R
 }
 
 function callbackUrl(orderId: string) {
-  const configured = process.env.SITE_URL;
-  if (!configured) throw new Error("SITE_URL não configurada para o callback da Kie.");
-  const url = new URL("/api/musica-natal/kie-callback", configured);
-  if (url.protocol !== "https:") throw new Error("SITE_URL precisa usar HTTPS para o callback da Kie.");
+  const callbackBaseUrl = process.env.KIE_CALLBACK_BASE_URL?.trim();
+  const configured = callbackBaseUrl || process.env.SITE_URL?.trim();
+  if (!configured) throw new Error("KIE_CALLBACK_BASE_URL ou SITE_URL não configurada para o callback da Kie.");
+
+  const baseUrl = new URL(configured);
+  if (!callbackBaseUrl && baseUrl.hostname === "ideiastore.online") {
+    baseUrl.hostname = "www.ideiastore.online";
+  }
+  if (baseUrl.protocol !== "https:") throw new Error("A URL do callback da Kie precisa usar HTTPS.");
+
+  const url = new URL("/api/musica-natal/kie-callback", baseUrl.origin);
   url.searchParams.set("pedido", orderId);
   url.searchParams.set("token", createHmac("sha256", kieKey()).update(`kie:${orderId}`).digest("hex"));
   return url.toString();

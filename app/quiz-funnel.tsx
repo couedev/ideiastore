@@ -53,6 +53,10 @@ export default function QuizFunnel() {
         : 0;
   const progress = currentStep ? (currentStep / stepCount) * 100 : 0;
   const currentName = names[personIndex]?.trim() || "essa pessoa";
+  const trimmedFamilyName = familyName.trim();
+  const familyLabel = trimmedFamilyName
+    ? (/^fam[ií]lia\b/i.test(trimmedFamilyName) ? trimmedFamilyName : `família ${trimmedFamilyName}`)
+    : "";
   const personReference = personIndex === 0 ? "você" : currentName;
   const detailDescription = personIndex === 0
     ? "Conte uma curiosidade sobre você. O que você adora fazer? Tem uma mania querida ou uma história que sempre faz sua família sorrir?"
@@ -425,7 +429,11 @@ export default function QuizFunnel() {
         {screen === "offer" && (
           <div className={`${styles.content} ${styles.offer}`}>
             <p className={styles.eyebrow}>Uma canção só de vocês</p>
-            <h1 id="quiz-title" className={styles.title}>{names[0]?.trim()}, a história da sua família pode virar música.</h1>
+            <h1 id="quiz-title" className={styles.title}>
+              {familyLabel
+                ? `${names[0]?.trim()}, a música da ${familyLabel} está quase pronta pra você baixar!`
+                : `${names[0]?.trim()}, a história da sua família pode virar música.`}
+            </h1>
             <p className={styles.description}>
               Uma música de Natal personalizada de até 2 minutos, criada com os nomes e detalhes que você compartilhou.
             </p>
@@ -434,13 +442,23 @@ export default function QuizFunnel() {
               <div className={styles.offerPrice}><small>R$</small><strong>17</strong><span>,00</span></div>
               <p className={styles.offerPayment}>Pagamento único</p>
               <ul className={styles.offerList}>
-                <li>Com os nomes de {memberCount === 1 ? "1 pessoa" : `${memberCount} pessoas`} da sua família</li>
-                <li>Com os detalhes que tornam cada pessoa especial</li>
-                <li>Letra e música preparadas após a aprovação da compra</li>
+                <li>
+                  <span className={styles.offerCheck} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4.5 10.2 3.4 3.4 7.6-7.2" /></svg></span>
+                  <span>Com os nomes de {memberCount === 1 ? "1 pessoa" : `${memberCount} pessoas`} da sua família</span>
+                </li>
+                <li>
+                  <span className={styles.offerCheck} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4.5 10.2 3.4 3.4 7.6-7.2" /></svg></span>
+                  <span>Com os detalhes que tornam cada pessoa especial</span>
+                </li>
+                <li>
+                  <span className={styles.offerCheck} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4.5 10.2 3.4 3.4 7.6-7.2" /></svg></span>
+                  <span>Letra e música preparadas após a aprovação da compra</span>
+                </li>
               </ul>
               <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => void openCheckout()} disabled={checkoutBusy}>
                 {checkoutBusy ? "Preparando checkout..." : "Criar minha música por R$ 17"}
               </button>
+              <p className={styles.offerDeliveryNote}>Você recebe no seu e-mail e baixa no seu celular com 1 clique.</p>
               {checkoutError && <p className={styles.error} role="alert">{checkoutError}</p>}
             </div>
           </div>

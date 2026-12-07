@@ -170,8 +170,12 @@
 .offerPrice strong { font-size: 62px; font-weight: 850; letter-spacing: -3px; }
 .offerPrice span { font-size: 26px; font-weight: 700; }
 .offerPayment { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-.offerList { display: grid; gap: 10px; margin: 24px 0 0; padding-left: 20px; color: var(--ink); font-size: 13px; line-height: 1.5; }
+.offerList { display: grid; gap: 10px; margin: 24px 0 0; padding: 0; color: var(--ink); font-size: 13px; line-height: 1.5; list-style: none; }
+.offerList li { display: flex; align-items: flex-start; gap: 10px; }
+.offerCheck { display: grid; width: 19px; height: 19px; flex: 0 0 19px; place-items: center; margin-top: 1px; border-radius: 50%; background: #EDF5EF; color: #34754D; }
+.offerCheck svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .offerCard .primaryButton { margin-top: 25px; }
+.offerDeliveryNote { margin: 12px 0 0; color: #82796E; font-size: 11px; line-height: 1.5; text-align: center; }
 
 @media (max-width: 620px) {
   .screen { align-items: flex-start; padding: 0; background: var(--paper); }
