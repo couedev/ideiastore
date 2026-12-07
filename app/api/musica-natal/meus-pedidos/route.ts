@@ -1,5 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import { loadBuyerMusicOrders, MusicAccessError, requireMusicBuyer } from "../../../../lib/musica-natal-acesso";
+import { buyerAudioTracks, loadBuyerMusicOrders, MusicAccessError, requireMusicBuyer } from "../../../../lib/musica-natal-acesso";
 
 export async function GET() {
   await connection();
@@ -16,6 +16,9 @@ export async function GET() {
         lyrics: order.letra_status === "ready" ? order.letra : null,
         lyricsStatus: order.letra_status,
         audioStatus: order.audio_status,
+        audioTracks: order.audio_status === "ready"
+          ? buyerAudioTracks(order).map(({ id, title, durationSeconds }) => ({ id, title, durationSeconds }))
+          : [],
         needsReview: (order.letra_status === "failed" && order.letra_tentativas >= 3)
           || (order.audio_status === "failed" && order.audio_tentativas >= 3),
         durationSeconds: order.audio_status === "ready" ? order.audio_duration_seconds : null,

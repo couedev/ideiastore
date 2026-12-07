@@ -8,6 +8,12 @@ export class MusicAccessError extends Error {
 }
 
 type PaidPurchase = { sereja_venda_id: string | null };
+export type BuyerAudioTrack = {
+  id: string;
+  title: string;
+  storagePath: string;
+  durationSeconds: number;
+};
 export type BuyerMusicOrder = {
   id: string;
   nomes: string[];
@@ -21,6 +27,7 @@ export type BuyerMusicOrder = {
   audio_tentativas: number;
   audio_duration_seconds: number | null;
   audio_storage_path: string | null;
+  audio_tracks: BuyerAudioTrack[] | null;
 };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -54,7 +61,7 @@ export async function loadBuyerMusicOrders(userId: string) {
     limit: "500",
   });
   const musicParams = new URLSearchParams({
-    select: "id,nomes,nome_familia,sereja_venda_id,criado_em,letra,letra_status,letra_tentativas,audio_status,audio_tentativas,audio_duration_seconds,audio_storage_path",
+    select: "id,nomes,nome_familia,sereja_venda_id,criado_em,letra,letra_status,letra_tentativas,audio_status,audio_tentativas,audio_duration_seconds,audio_storage_path,audio_tracks",
     usuario_id: `eq.${userId}`,
     status: "eq.paid",
     order: "criado_em.desc",
@@ -76,9 +83,26 @@ export async function loadBuyerMusicOrders(userId: string) {
   return { orders, hasSorteio };
 }
 
-export async function findBuyerAudio(userId: string, orderId: string) {
+export function buyerAudioTracks(order: Pick<BuyerMusicOrder, "audio_tracks" | "audio_storage_path" | "audio_duration_seconds">): BuyerAudioTrack[] {
+  const tracks = Array.isArray(order.audio_tracks) ? order.audio_tracks : [];
+  const validTracks = tracks.filter((track) => track
+    && typeof track.id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(track.id)
+    && typeof track.title === "string"
+    && typeof track.storagePath === "string"
+    && typeof track.durationSeconds === "number" && Number.isFinite(track.durationSeconds));
+  if (validTracks.length) return validTracks;
+  if (!order.audio_storage_path) return [];
+  return [{
+    id: "legacy",
+    title: "Versão 1",
+    storagePath: order.audio_storage_path,
+    durationSeconds: order.audio_duration_seconds ?? 0,
+  }];
+}
+
+export async function findBuyerAudio(userId: string, orderId: string, requestedTrackId?: string) {
   const musicParams = new URLSearchParams({
-    select: "id,sereja_venda_id,audio_storage_path,audio_status",
+    select: "id,sereja_venda_id,audio_storage_path,audio_duration_seconds,audio_tracks,audio_status",
     id: `eq.${orderId}`,
     usuario_id: `eq.${userId}`,
     status: "eq.paid",
@@ -87,9 +111,9 @@ export async function findBuyerAudio(userId: string, orderId: string) {
   });
   const musicResponse = await supabaseAdminFetch(`/rest/v1/musicas_natalinas?${musicParams}`);
   if (!musicResponse.ok) throw new Error(`Consulta do pedido retornou ${musicResponse.status}.`);
-  const rows = await musicResponse.json() as Array<Pick<BuyerMusicOrder, "id" | "sereja_venda_id" | "audio_storage_path" | "audio_status">>;
+  const rows = await musicResponse.json() as Array<Pick<BuyerMusicOrder, "id" | "sereja_venda_id" | "audio_storage_path" | "audio_duration_seconds" | "audio_tracks" | "audio_status">>;
   const order = rows[0];
-  if (!order?.sereja_venda_id || !order.audio_storage_path) return null;
+  if (!order?.sereja_venda_id) return null;
 
   const purchaseParams = new URLSearchParams({
     select: "sereja_venda_id",
@@ -103,10 +127,15 @@ export async function findBuyerAudio(userId: string, orderId: string) {
   const purchases = await purchaseResponse.json() as PaidPurchase[];
   if (!purchases.length) return null;
 
-  const path = order.audio_storage_path;
+  const tracks = buyerAudioTracks(order);
+  const selectedTrack = requestedTrackId
+    ? tracks.find((track) => track.id === requestedTrackId)
+    : tracks[0];
+  if (!selectedTrack) return null;
+  const path = selectedTrack.storagePath;
   if (!path.startsWith(`${orderId}/`) || !/^[-A-Za-z0-9_%/.]+\.mp3$/.test(path)
     || path.includes("..") || path.slice(orderId.length + 1, -4).includes("/")) {
     throw new Error("Caminho do áudio inválido.");
   }
-  return path;
+  return { path, trackId: selectedTrack.id };
 }

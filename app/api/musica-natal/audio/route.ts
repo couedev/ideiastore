@@ -9,14 +9,15 @@ export async function GET(request: Request) {
 
   try {
     const userId = await requireMusicBuyer();
-    const path = await findBuyerAudio(userId, orderId);
-    if (!path) return NextResponse.json({ error: "Música indisponível para esta conta." }, { status: 404 });
+    const requestedTrackId = url.searchParams.get("faixa") ?? undefined;
+    const audio = await findBuyerAudio(userId, orderId, requestedTrackId);
+    if (!audio) return NextResponse.json({ error: "Música indisponível para esta conta." }, { status: 404 });
 
     const range = request.headers.get("range");
     if (range && !/^bytes=\d*-\d*$/.test(range)) {
       return NextResponse.json({ error: "Intervalo inválido." }, { status: 416 });
     }
-    const storageResponse = await supabaseAdminFetch(`/storage/v1/object/authenticated/musicas-natalinas/${path}`, {
+    const storageResponse = await supabaseAdminFetch(`/storage/v1/object/authenticated/musicas-natalinas/${audio.path}`, {
       headers: range ? { Range: range } : undefined,
     });
     if (!storageResponse.ok && storageResponse.status !== 416) {
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
       if (value) headers.set(name, value);
     }
     if (url.searchParams.get("download") === "1") {
-      headers.set("Content-Disposition", `attachment; filename="musica-de-natal-${orderId}.mp3"`);
+      headers.set("Content-Disposition", `attachment; filename="musica-de-natal-${orderId}-${audio.trackId}.mp3"`);
     }
     return new Response(storageResponse.body, { status: storageResponse.status, headers });
   } catch (error) {

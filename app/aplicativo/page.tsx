@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Gift, LockKeyhole, LogOut, Music2, RefreshCw } from "lucide-react";
+import { ChevronRight, Gift, LockKeyhole, LogOut, Music2, RefreshCw } from "lucide-react";
 import PasswordForm from "./password-form";
 import SecretSantaDashboard from "./secret-santa-dashboard";
 import MusicDashboard, { type MusicOrderView } from "./music-dashboard";
@@ -109,15 +109,19 @@ export default function AplicativoPage() {
         className={`w-full rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10 ${passwordSetup === "complete" ? (showingMusic ? "max-w-4xl" : "max-w-3xl") : "max-w-lg"}`}
         aria-live="polite"
       >
-        <div className="mb-8 flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-2xl bg-[#15362C] text-[#F8F5EA]">
-            {showingMusic ? <Music2 size={24} aria-hidden="true" /> : <Gift size={24} aria-hidden="true" />}
+        <div className={`mb-8 flex items-center ${showingMusic ? "gap-4 sm:gap-5" : "gap-3"}`}>
+          <span className={`grid place-items-center bg-[#15362C] text-[#F8F5EA] ${showingMusic ? "size-16 rounded-[20px] sm:size-[76px]" : "size-12 rounded-2xl"}`}>
+            {showingMusic ? <Music2 size={34} aria-hidden="true" /> : <Gift size={24} aria-hidden="true" />}
           </span>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#721218]">
+            <p className={showingMusic
+              ? "text-xl font-extrabold tracking-tight text-[#15362C] sm:text-[27px]"
+              : "text-xs font-bold uppercase tracking-[0.18em] text-[#721218]"}>
               {showingMusic ? "Música personalizada" : hasSorteio ? "Amigo Secreto" : "Ideia Store"}
             </p>
-            <p className="text-sm font-semibold text-[#15362C]/65">Seu espaço de Natal</p>
+            <p className={showingMusic ? "mt-1 text-base font-medium text-[#5f665f] sm:text-xl" : "text-sm font-semibold text-[#15362C]/65"}>
+              Seu espaço de Natal
+            </p>
           </div>
         </div>
 
@@ -192,10 +196,11 @@ export default function AplicativoPage() {
 
             {productError && <p className="mt-4 text-sm text-[#721218]" role="alert">{productError}</p>}
 
-            <details className="mt-10 rounded-2xl border border-[#15362C]/10 bg-[#F8F5EA]/70 p-4">
-              <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold marker:hidden">
+            <details className={`mt-10 rounded-2xl border border-[#15362C]/10 p-4 ${showingMusic ? "bg-white shadow-[0_10px_24px_rgba(21,54,44,0.06)]" : "bg-[#F8F5EA]/70"}`}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 font-semibold marker:hidden">
                 <LockKeyhole size={17} aria-hidden="true" />
-                Configurações da conta
+                <span>Configurações da conta</span>
+                <ChevronRight className="ml-auto" size={21} aria-hidden="true" />
               </summary>
               <div className="mt-5 border-t border-[#15362C]/10 pt-5">
                 <PasswordForm />
