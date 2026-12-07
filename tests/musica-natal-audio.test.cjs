@@ -53,6 +53,10 @@ function mockServices(status, durations = [138, 112]) {
       const payload = JSON.parse(init.body);
       assert.equal(payload.model, 'ai-music-api/generate');
       assert.equal(payload.input.custom_mode, true);
+      assert.equal(payload.input.lyrics, order.letra);
+      assert.equal(payload.input.style, 'Joyful Christmas pop, Brazilian Portuguese vocals, warm expressive female voice, magical Christmas atmosphere, sleigh bells, festive piano, acoustic guitar, cheerful choir, catchy chorus, upbeat rhythm, immediate vocals, emotional and heartwarming.');
+      assert.equal(payload.input.vocal_gender, 'f');
+      assert.equal(payload.input.variety, 0);
       assert.equal(payload.input.duration, 105);
       const callback = new URL(payload.callBackUrl);
       assert.equal(callback.searchParams.get('pedido'), orderId);
