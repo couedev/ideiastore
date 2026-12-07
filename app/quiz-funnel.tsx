@@ -10,11 +10,6 @@ const checkoutUrl = "https://pay.sereja.com.br/checkout/KYaHLU_M";
 
 const MIN_MEMBERS = 1;
 const MAX_MEMBERS = 12;
-const selfSuggestions = [
-  "sou alegre e contagio todo mundo",
-  "sempre faço a família rir",
-  "tenho um coração enorme",
-];
 const familySuggestions = [
   "tem uma alegria que contagia todo mundo",
   "sempre faz a família rir",
@@ -31,7 +26,7 @@ export default function QuizFunnel() {
   const [names, setNames] = useState<string[]>(["", "", "", ""]);
   const [details, setDetails] = useState<string[]>(["", "", "", ""]);
   const [familyName, setFamilyName] = useState("");
-  const [personIndex, setPersonIndex] = useState(0);
+  const [personIndex, setPersonIndex] = useState(1);
   const [error, setError] = useState("");
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
@@ -44,11 +39,11 @@ export default function QuizFunnel() {
     return () => window.clearTimeout(timeout);
   }, [screen]);
 
-  const stepCount = memberCount + 4;
+  const stepCount = memberCount + 3;
   const currentStep = screen === "count" ? 1
     : screen === "names" ? 2
-      : screen === "details" ? personIndex + 3
-        : screen === "family" ? memberCount + 3
+      : screen === "details" ? personIndex + 2
+        : screen === "family" ? memberCount + 2
           : screen === "offer" ? stepCount
         : 0;
   const progress = currentStep ? (currentStep / stepCount) * 100 : 0;
@@ -57,14 +52,8 @@ export default function QuizFunnel() {
   const familyLabel = trimmedFamilyName
     ? (/^fam[ií]lia\b/i.test(trimmedFamilyName) ? trimmedFamilyName : `família ${trimmedFamilyName}`)
     : "";
-  const personReference = personIndex === 0 ? "você" : currentName;
-  const detailDescription = personIndex === 0
-    ? "Conte uma curiosidade sobre você. O que você adora fazer? Tem uma mania querida ou uma história que sempre faz sua família sorrir?"
-    : `Conte uma curiosidade sobre ${currentName}. O que faz essa pessoa sorrir ou deixa a família mais alegre? Tem alguma mania querida ou história especial?`;
-  const detailPlaceholder = personIndex === 0
-    ? "Ex.: Adoro animar os encontros da família e contar histórias."
-    : `Ex.: ${currentName} sempre anima os encontros da família com seu bom humor.`;
-  const currentSuggestions = personIndex === 0 ? selfSuggestions : familySuggestions;
+  const detailDescription = `Conte uma curiosidade sobre ${currentName}. O que faz essa pessoa sorrir ou deixa a família mais alegre? Tem alguma mania querida ou história especial?`;
+  const detailPlaceholder = `Ex.: ${currentName} sempre anima os encontros da família com seu bom humor.`;
   const namesReady = resizeValues(names, memberCount).every((name) => name.trim().length > 0);
   const detailReady = Boolean(details[personIndex]?.trim());
 
@@ -87,9 +76,13 @@ export default function QuizFunnel() {
       setScreen("family");
       setCheckoutError("");
     } else if (screen === "family") {
-      setScreen("details");
-      setPersonIndex(Math.max(0, memberCount - 1));
-    } else if (screen === "details" && personIndex > 0) {
+      if (memberCount > 1) {
+        setScreen("details");
+        setPersonIndex(memberCount - 1);
+      } else {
+        setScreen("names");
+      }
+    } else if (screen === "details" && personIndex > 1) {
       setPersonIndex((current) => current - 1);
     } else if (screen === "details") {
       setScreen("names");
@@ -108,16 +101,15 @@ export default function QuizFunnel() {
     }
 
     setNames(nextNames);
-    setPersonIndex(0);
+    setDetails((current) => ["", ...resizeValues(current, memberCount).slice(1)]);
+    setPersonIndex(1);
     setError("");
-    setScreen("details");
+    setScreen(memberCount > 1 ? "details" : "family");
   }
 
   function continueWithDetails() {
     if (!details[personIndex]?.trim()) {
-      setError(personIndex === 0
-        ? "Conte uma curiosidade sobre você para continuar."
-        : `Conte uma curiosidade sobre ${currentName} para continuar.`);
+      setError(`Conte uma curiosidade sobre ${currentName} para continuar.`);
       return;
     }
 
@@ -159,7 +151,7 @@ export default function QuizFunnel() {
   }
 
   function applySuggestion(suggestion: string) {
-    const sentence = personIndex === 0 ? suggestion : `${names[personIndex].trim()} ${suggestion}`;
+    const sentence = `${names[personIndex].trim()} ${suggestion}`;
     updateDetail(sentence.charAt(0).toUpperCase() + sentence.slice(1));
   }
 
@@ -178,7 +170,7 @@ export default function QuizFunnel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           names: resizeValues(names, memberCount),
-          details: resizeValues(details, memberCount),
+          details: ["", ...resizeValues(details, memberCount).slice(1)],
           familyName,
         }),
         signal: controller.signal,
@@ -338,15 +330,15 @@ export default function QuizFunnel() {
         {screen === "details" && (
           <div className={styles.content}>
             <div className={styles.personStep}>
-              <span className={styles.personNumber} aria-hidden="true">{personIndex === 0 ? "Você" : personIndex + 1}</span>
-              <span>{personIndex === 0 ? "Sua história" : `${personIndex + 1}ª pessoa · ${currentName}`}</span>
+              <span className={styles.personNumber} aria-hidden="true">{personIndex + 1}</span>
+              <span>{personIndex + 1}ª pessoa · {currentName}</span>
             </div>
             <p className={styles.eyebrow}>Um detalhe que deixa a música única</p>
-            <h1 id="quiz-title" className={styles.title}>O que torna {personReference} especial?</h1>
+            <h1 id="quiz-title" className={styles.title}>O que torna <span className={styles.memberName}>{currentName}</span> especial?</h1>
             <p className={styles.description}>{detailDescription}</p>
 
             <label className={styles.field} htmlFor="person-detail">
-              <span>{personIndex === 0 ? "Conte um pouquinho sobre você" : `Conte um pouquinho sobre ${currentName}`}</span>
+              <span>Conte um pouquinho sobre {currentName}</span>
               <textarea
                 className={styles.textarea}
                 id="person-detail"
@@ -366,7 +358,7 @@ export default function QuizFunnel() {
             <div className={styles.suggestions}>
               <span className={styles.suggestionLabel}>IDEIAS PARA COMEÇAR</span>
               <div className={styles.suggestionList}>
-                {currentSuggestions.map((suggestion) => (
+                {familySuggestions.map((suggestion) => (
                   <button className={styles.suggestion} key={suggestion} type="button" onClick={() => applySuggestion(suggestion)}>
                     {suggestion.charAt(0).toUpperCase() + suggestion.slice(1)}
                   </button>
@@ -415,7 +407,11 @@ export default function QuizFunnel() {
             <div className={styles.loaderSpinner} aria-hidden="true" />
             <p className={styles.eyebrow}>Histórias reunidas</p>
             <h1 id="quiz-title" className={styles.title}>Estamos preparando sua oferta</h1>
-            <p className={styles.description}>Os nomes e detalhes da família estão prontos para acompanhar seu pedido.</p>
+            <p className={styles.description}>
+              {memberCount > 1
+                ? "Os nomes e detalhes da família estão prontos para acompanhar seu pedido."
+                : "Seu nome está pronto para acompanhar seu pedido."}
+            </p>
             <div className={styles.loadingTrack} aria-hidden="true"><span /></div>
             <div className={styles.familyPreview}>
               <span>Uma música para</span>
@@ -435,7 +431,7 @@ export default function QuizFunnel() {
                 : `${names[0]?.trim()}, a história da sua família pode virar música.`}
             </h1>
             <p className={styles.description}>
-              Uma música de Natal personalizada de até 2 minutos, criada com os nomes e detalhes que você compartilhou.
+              Uma música de Natal personalizada de até 2 minutos, criada com {memberCount > 1 ? "os nomes e detalhes" : "o nome"} que você compartilhou.
             </p>
             <div className={styles.offerCard}>
               <p className={styles.offerLabel}>Música de Natal personalizada</p>
@@ -444,11 +440,11 @@ export default function QuizFunnel() {
               <ul className={styles.offerList}>
                 <li>
                   <span className={styles.offerCheck} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4.5 10.2 3.4 3.4 7.6-7.2" /></svg></span>
-                  <span>Com os nomes de {memberCount === 1 ? "1 pessoa" : `${memberCount} pessoas`} da sua família</span>
+                  <span>{memberCount === 1 ? "Com seu nome na música" : `Com os nomes de ${memberCount} pessoas da sua família`}</span>
                 </li>
                 <li>
                   <span className={styles.offerCheck} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4.5 10.2 3.4 3.4 7.6-7.2" /></svg></span>
-                  <span>Com os detalhes que tornam cada pessoa especial</span>
+                  <span>{memberCount > 1 ? "Com os detalhes que tornam seus familiares especiais" : "Uma homenagem de Natal feita para você"}</span>
                 </li>
                 <li>
                   <span className={styles.offerCheck} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4.5 10.2 3.4 3.4 7.6-7.2" /></svg></span>

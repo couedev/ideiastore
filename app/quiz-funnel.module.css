@@ -92,6 +92,7 @@
 .welcomeImage { display: block; width: 100%; height: auto; }
 .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: 1.55px; text-transform: uppercase; }
 .title { max-width: 560px; margin: 0 auto; color: var(--ink); font-size: clamp(28px, 5vw, 40px); font-weight: 780; letter-spacing: -1.45px; line-height: 1.12; }
+.memberName { color: var(--accent); }
 .description { max-width: 505px; margin: 13px auto 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 
 .primaryButton {
