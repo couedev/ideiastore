@@ -1,323 +1,420 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CandyCane, Gift, Minus, Plus, X } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import styles from "./quiz-funnel.module.css";
 
-type Step = "participants" | "names" | "budget" | "loading";
+type QuizScreen = "welcome" | "count" | "names" | "details" | "loading" | "offer";
 
-const storageKey = "amigo-secreto-natalino-quiz";
-const minimumParticipants = 2;
-const maximumParticipants = 99;
+const checkoutUrl = "https://pay.sereja.com.br/checkout/KYaHLU_M";
 
-const budgets = [
-  { value: "Até R$ 50", hint: "Uma lembrança cheia de carinho" },
-  { value: "Até R$ 100", hint: "Um presente especial" },
-  { value: "Até R$ 200", hint: "Mais opções para surpreender" },
-  { value: "Qualquer valor", hint: "Deixe o grupo decidir" },
-] as const;
+const MIN_MEMBERS = 1;
+const MAX_MEMBERS = 12;
+const selfSuggestions = [
+  "sou alegre e contagio todo mundo",
+  "sempre faço a família rir",
+  "tenho um coração enorme",
+];
+const familySuggestions = [
+  "tem uma alegria que contagia todo mundo",
+  "sempre faz a família rir",
+  "tem um coração enorme",
+];
+
+function resizeValues(values: string[], length: number) {
+  return Array.from({ length }, (_, index) => values[index] ?? "");
+}
 
 export default function QuizFunnel() {
-  const router = useRouter();
-  const [step, setStep] = useState<Step>("participants");
-  const [participantCount, setParticipantCount] = useState("3");
-  const [names, setNames] = useState(["", "", ""]);
-  const [countError, setCountError] = useState("");
-  const [namesError, setNamesError] = useState("");
+  const [screen, setScreen] = useState<QuizScreen>("welcome");
+  const [memberCount, setMemberCount] = useState(4);
+  const [names, setNames] = useState<string[]>(["", "", "", ""]);
+  const [details, setDetails] = useState<string[]>(["", "", "", ""]);
+  const [familyName, setFamilyName] = useState("");
+  const [personIndex, setPersonIndex] = useState(0);
+  const [error, setError] = useState("");
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const checkoutInProgress = useRef(false);
+  const checkoutAbort = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (step !== "loading") return;
-
-    const timeout = window.setTimeout(() => {
-      router.push("/secretonatalino");
-    }, 5000);
-
+    if (screen !== "loading") return;
+    const timeout = window.setTimeout(() => setScreen("offer"), 1800);
     return () => window.clearTimeout(timeout);
-  }, [router, step]);
+  }, [screen]);
 
-  function adjustParticipantCount(amount: number) {
-    const current = Number.parseInt(participantCount, 10);
-    const next = Math.min(
-      maximumParticipants,
-      Math.max(minimumParticipants, (Number.isNaN(current) ? minimumParticipants : current) + amount),
-    );
-    setParticipantCount(String(next));
-    setCountError("");
+  const stepCount = memberCount + 3;
+  const currentStep = screen === "count" ? 1
+    : screen === "names" ? 2
+      : screen === "details" ? personIndex + 3
+        : screen === "offer" ? stepCount
+        : 0;
+  const progress = currentStep ? (currentStep / stepCount) * 100 : 0;
+  const currentName = names[personIndex]?.trim() || "essa pessoa";
+  const personReference = personIndex === 0 ? "você" : currentName;
+  const detailDescription = personIndex === 0
+    ? "Conte uma curiosidade sobre você. O que você adora fazer? Tem uma mania querida ou uma história que sempre faz sua família sorrir?"
+    : `Conte uma curiosidade sobre ${currentName}. O que faz essa pessoa sorrir ou deixa a família mais alegre? Tem alguma mania querida ou história especial?`;
+  const detailPlaceholder = personIndex === 0
+    ? "Ex.: Adoro animar os encontros da família e contar histórias."
+    : `Ex.: ${currentName} sempre anima os encontros da família com seu bom humor.`;
+  const currentSuggestions = personIndex === 0 ? selfSuggestions : familySuggestions;
+  const namesReady = resizeValues(names, memberCount).every((name) => name.trim().length > 0);
+  const detailReady = Boolean(details[personIndex]?.trim());
+
+  function changeMemberCount(nextCount: number) {
+    const safeCount = Math.min(MAX_MEMBERS, Math.max(MIN_MEMBERS, nextCount));
+    setMemberCount(safeCount);
+    setNames((current) => resizeValues(current, safeCount));
+    setDetails((current) => resizeValues(current, safeCount));
+    setError("");
   }
 
-  function continueToNames(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const count = Number(participantCount);
-    if (!Number.isInteger(count) || count < minimumParticipants || count > maximumParticipants) {
-      setCountError(`Escolha um número entre ${minimumParticipants} e ${maximumParticipants}.`);
+  function goBack() {
+    setError("");
+
+    if (screen === "loading" || screen === "offer") {
+      checkoutAbort.current?.abort();
+      checkoutAbort.current = null;
+      checkoutInProgress.current = false;
+      setCheckoutBusy(false);
+      setScreen("details");
+      setPersonIndex(Math.max(0, memberCount - 1));
+      setCheckoutError("");
+    } else if (screen === "details" && personIndex > 0) {
+      setPersonIndex((current) => current - 1);
+    } else if (screen === "details") {
+      setScreen("names");
+    } else if (screen === "names") {
+      setScreen("count");
+    } else if (screen === "count") {
+      setScreen("welcome");
+    }
+  }
+
+  function continueWithNames() {
+    const nextNames = resizeValues(names, memberCount).map((name) => name.trim());
+    if (nextNames.some((name) => !name)) {
+      setError("Preencha o nome de cada pessoa para continuar.");
       return;
     }
 
-    setNames((current) => Array.from({ length: count }, (_, index) => current[index] ?? ""));
-    setCountError("");
-    setStep("names");
+    setNames(nextNames);
+    setPersonIndex(0);
+    setError("");
+    setScreen("details");
   }
 
-  function continueToBudget(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const normalizedNames = names.map((name) => name.trim());
-    if (normalizedNames.some((name) => !name)) {
-      setNamesError("Preencha o nome de cada pessoa para continuar.");
+  function continueWithDetails() {
+    if (!details[personIndex]?.trim()) {
+      setError(personIndex === 0
+        ? "Conte uma curiosidade sobre você para continuar."
+        : `Conte uma curiosidade sobre ${currentName} para continuar.`);
       return;
     }
 
-    const distinctNames = new Set(normalizedNames.map((name) => name.toLocaleLowerCase("pt-BR")));
-    if (distinctNames.size !== normalizedNames.length) {
-      setNamesError("Cada participante precisa ter um nome diferente.");
+    setError("");
+    if (personIndex < memberCount - 1) {
+      setPersonIndex((current) => current + 1);
       return;
     }
 
-    setNames(normalizedNames);
-    setNamesError("");
-    setStep("budget");
-  }
-
-  function chooseBudget(value: string) {
-    const quizData = {
-      participantCount: names.length,
-      names: names.map((name) => name.trim()),
-      budget: value,
-    };
-
-    try {
-      window.sessionStorage.setItem(storageKey, JSON.stringify(quizData));
-    } catch {
-      // O quiz ainda segue para a oferta se o navegador bloquear o armazenamento da sessão.
-    }
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(quizData));
-    } catch {
-      // O formulário do aplicativo ainda pode ser preenchido manualmente.
-    }
-
-    setStep("loading");
+    setScreen("loading");
   }
 
   function updateName(index: number, value: string) {
-    setNames((current) => current.map((name, currentIndex) => currentIndex === index ? value : name));
-    setNamesError("");
+    setNames((current) => {
+      const nextNames = resizeValues(current, memberCount);
+      nextNames[index] = value;
+      return nextNames;
+    });
+    setError("");
   }
 
-  function addPerson() {
-    if (names.length >= maximumParticipants) return;
-    setNames((current) => [...current, ""]);
+  function updateDetail(value: string) {
+    setDetails((current) => {
+      const nextDetails = resizeValues(current, memberCount);
+      nextDetails[personIndex] = value;
+      return nextDetails;
+    });
+    setError("");
   }
 
-  function removePerson(index: number) {
-    if (index === 0 || names.length <= minimumParticipants) return;
-    setNames((current) => current.filter((_, currentIndex) => currentIndex !== index));
-    setNamesError("");
+  function applySuggestion(suggestion: string) {
+    const sentence = personIndex === 0 ? suggestion : `${names[personIndex].trim()} ${suggestion}`;
+    updateDetail(sentence.charAt(0).toUpperCase() + sentence.slice(1));
   }
 
-  const activeStep = step === "participants" ? 1 : step === "names" ? 2 : 3;
+  async function openCheckout() {
+    if (checkoutInProgress.current) return;
+    checkoutInProgress.current = true;
+    setCheckoutBusy(true);
+    setCheckoutError("");
+    const controller = new AbortController();
+    checkoutAbort.current = controller;
+    let navigating = false;
+
+    try {
+      const response = await fetch("/api/musica-natal/rascunho", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          names: resizeValues(names, memberCount),
+          details: resizeValues(details, memberCount),
+          familyName,
+        }),
+        signal: controller.signal,
+      });
+      const result = await response.json().catch(() => null);
+      if (controller.signal.aborted) return;
+      if (!response.ok || typeof result?.externalRef !== "string") {
+        throw new Error(result?.error || "Não foi possível preparar seu checkout.");
+      }
+
+      const destination = new URL(checkoutUrl);
+      destination.searchParams.set("external_ref", result.externalRef);
+      window.location.assign(destination.toString());
+      navigating = true;
+    } catch (checkoutFailure) {
+      if (!controller.signal.aborted) {
+        setCheckoutError(checkoutFailure instanceof Error ? checkoutFailure.message : "Não foi possível preparar seu checkout.");
+      }
+    } finally {
+      if (checkoutAbort.current === controller && !navigating) {
+        checkoutAbort.current = null;
+        checkoutInProgress.current = false;
+        setCheckoutBusy(false);
+      }
+    }
+  }
 
   return (
     <main className={styles.screen}>
-      <div className={styles.decoration} aria-hidden="true" />
-      <section className={styles.card} aria-labelledby="quiz-title">
+      <section className={styles.shell} aria-labelledby="quiz-title">
         <header className={styles.header}>
           <div className={styles.brand}>
-            <span className={styles.brandIcon} aria-hidden="true"><Gift size={21} /></span>
-            <span className={styles.brandName}>Amigo Secreto <strong>Natalino</strong></span>
+            <span className={styles.brandMark} aria-hidden="true" />
+            <span>Música de Natal</span>
           </div>
-          {step !== "loading" && (
-            <p className={styles.stepLabel}>ETAPA {activeStep} DE 3</p>
+
+          {screen !== "welcome" && (
+            <button className={styles.backButton} type="button" onClick={goBack} aria-label="Voltar">
+              <span>Voltar</span>
+            </button>
           )}
         </header>
 
-        {step !== "loading" && (
-          <div className={styles.progress} aria-label={`Etapa ${activeStep} de 3`}>
-            {[1, 2, 3].map((number) => (
-              <span
-                key={number}
-                className={`${styles.progressSegment} ${number <= activeStep ? styles.progressSegmentActive : ""}`}
+        {currentStep > 0 && (
+          <div className={styles.progress}>
+            <div className={styles.progressMeta}>
+              <span>Vamos criar sua música</span>
+              <span>Etapa {currentStep} de {stepCount}</span>
+            </div>
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-label="Progresso do quiz"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+            >
+              <span className={styles.progressFill} style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        )}
+
+        {screen === "welcome" && (
+          <div className={`${styles.content} ${styles.welcome}`}>
+            <div className={styles.welcomeImageFrame}>
+              <Image
+                className={styles.welcomeImage}
+                src="/Música de Natal Personalizada.webp"
+                alt="Família reunida para ouvir uma música personalizada de Natal."
+                width={1672}
+                height={920}
+                sizes="(max-width: 620px) 100vw, 600px"
+                fetchPriority="high"
               />
-            ))}
+            </div>
+            <p className={styles.eyebrow}>Um presente com a cara da sua família</p>
+            <h1 id="quiz-title" className={styles.title}>Vamos criar uma música de Natal personalizada?</h1>
+            <p className={styles.description}>
+              Conte um pouquinho sobre quem faz parte da sua família. Vamos transformar essas histórias em uma lembrança musical especial.
+            </p>
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => setScreen("count")}>
+              Começar
+            </button>
+            <p className={styles.reassurance}>Feita para celebrar quem você ama</p>
           </div>
         )}
 
-        {step === "participants" && (
+        {screen === "count" && (
           <div className={styles.content}>
-            <div className={styles.intro}>
-              <p className={styles.eyebrow}><CandyCane size={14} aria-hidden="true" /> A brincadeira começa aqui</p>
-              <h1 id="quiz-title" className={styles.title}>
-                Quantas pessoas vão participar do seu <span>Amigo Secreto Natalino?</span>
-              </h1>
-              <p className={styles.subtitle}>
-                Não se preocupe: você pode remover ou adicionar pessoas depois.
-              </p>
-            </div>
+            <p className={styles.eyebrow}>Primeiro, vamos conhecer sua família</p>
+            <h1 id="quiz-title" className={styles.title}>Quantas pessoas vão fazer parte da música, incluindo você?</h1>
+            <p className={styles.description}>Conte seu nome e o de cada pessoa que você gostaria de homenagear nessa canção.</p>
 
-            <form onSubmit={continueToNames}>
-              <label className={styles.fieldLabel} htmlFor="participant-count">Número de participantes</label>
-              <div className={styles.counter}>
-                <button
-                  className={styles.counterButton}
-                  type="button"
-                  onClick={() => adjustParticipantCount(-1)}
-                  disabled={Number(participantCount) <= minimumParticipants}
-                  aria-label="Diminuir número de participantes"
-                >
-                  <Minus size={19} aria-hidden="true" />
-                </button>
-                <input
-                  className={styles.counterInput}
-                  id="participant-count"
-                  name="participant-count"
-                  type="number"
-                  min={minimumParticipants}
-                  max={maximumParticipants}
-                  step={1}
-                  value={participantCount}
-                  onChange={(event) => {
-                    setParticipantCount(event.target.value);
-                    setCountError("");
-                  }}
-                  aria-describedby={countError ? "count-error" : "count-hint"}
-                  required
-                />
-                <button
-                  className={styles.counterButton}
-                  type="button"
-                  onClick={() => adjustParticipantCount(1)}
-                  disabled={Number(participantCount) >= maximumParticipants}
-                  aria-label="Aumentar número de participantes"
-                >
-                  <Plus size={19} aria-hidden="true" />
-                </button>
-              </div>
-              {countError ? (
-                <p className={styles.error} id="count-error" role="alert">{countError}</p>
-              ) : (
-                <p className={styles.hint} id="count-hint">Você pode começar com pelo menos 2 pessoas.</p>
-              )}
-              <button className={styles.primaryButton} type="submit">
-                Continuar <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </form>
-          </div>
-        )}
-
-        {step === "names" && (
-          <div className={styles.content}>
-            <div className={styles.intro}>
-              <p className={styles.eyebrow}><CandyCane size={14} aria-hidden="true" /> Quem vai entrar na brincadeira?</p>
-              <h1 id="quiz-title" className={styles.title}>Vamos conhecer <span>os participantes</span></h1>
-              <p className={styles.subtitle}>Coloque seu nome primeiro e depois os nomes das outras pessoas.</p>
-            </div>
-
-            <form onSubmit={continueToBudget}>
-              <div className={styles.nameList}>
-                {names.map((name, index) => (
-                  <div className={styles.nameField} key={index}>
-                    <label className={styles.fieldLabel} htmlFor={`participant-${index}`}>
-                      {index === 0 ? "Seu nome" : `Nome da pessoa ${index + 1}`}
-                    </label>
-                    <div className={styles.nameInputWrap}>
-                      <input
-                        className={styles.nameInput}
-                        id={`participant-${index}`}
-                        name={`participant-${index}`}
-                        type="text"
-                        value={name}
-                        onChange={(event) => updateName(index, event.target.value)}
-                        placeholder={index === 0 ? "Como podemos chamar você?" : "Digite o nome da pessoa"}
-                        maxLength={60}
-                        autoComplete="off"
-                        required
-                      />
-                      {index > 0 && names.length > minimumParticipants && (
-                        <button
-                          className={styles.removeButton}
-                          type="button"
-                          onClick={() => removePerson(index)}
-                          aria-label={`Remover ${name || `pessoa ${index + 1}`}`}
-                        >
-                          <X size={17} aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
+            <div className={styles.counter} aria-label="Quantidade de pessoas na música">
               <button
-                className={styles.addPersonButton}
+                className={styles.counterButton}
                 type="button"
-                onClick={addPerson}
-                disabled={names.length >= maximumParticipants}
+                onClick={() => changeMemberCount(memberCount - 1)}
+                disabled={memberCount <= MIN_MEMBERS}
+                aria-label="Diminuir quantidade de pessoas"
               >
-                <Plus size={16} aria-hidden="true" /> Adicionar mais pessoas
+                <span aria-hidden="true">−</span>
               </button>
-
-              {namesError && <p className={styles.error} role="alert">{namesError}</p>}
-              <button className={styles.primaryButton} type="submit">
-                Continuar <ArrowRight size={18} aria-hidden="true" />
+              <div className={styles.counterValue} aria-live="polite">
+                <span>{memberCount}</span>
+                <small>{memberCount === 1 ? "pessoa" : "pessoas"}</small>
+              </div>
+              <button
+                className={styles.counterButton}
+                type="button"
+                onClick={() => changeMemberCount(memberCount + 1)}
+                disabled={memberCount >= MAX_MEMBERS}
+                aria-label="Aumentar quantidade de pessoas"
+              >
+                <span aria-hidden="true">+</span>
               </button>
-              <button className={styles.backButton} type="button" onClick={() => setStep("participants")}>
-                <ArrowLeft size={16} aria-hidden="true" /> Voltar
-              </button>
-            </form>
-          </div>
-        )}
-
-        {step === "budget" && (
-          <div className={styles.content}>
-            <div className={styles.intro}>
-              <p className={styles.eyebrow}><Gift size={14} aria-hidden="true" /> Agora vamos pensar no presente</p>
-              <h1 id="quiz-title" className={styles.title}>
-                O presente do Amigo Secreto Natalino pode ser de <span>até que valor?</span>
-              </h1>
-              <p className={styles.subtitle}>Escolha uma faixa para combinar com o seu grupo.</p>
             </div>
+            <p className={styles.counterHint}>Você pode incluir de {MIN_MEMBERS} a {MAX_MEMBERS} pessoas.</p>
 
-            <div className={styles.budgetOptions}>
-              {budgets.map(({ value, hint }) => (
-                <button
-                  className={styles.budgetOption}
-                  key={value}
-                  type="button"
-                  onClick={() => chooseBudget(value)}
-                >
-                  <span className={styles.budgetIcon}><Gift size={19} aria-hidden="true" /></span>
-                  <span className={styles.budgetCopy}>
-                    <strong>{value}</strong>
-                    <small>{hint}</small>
-                  </span>
-                  <ArrowRight className={styles.budgetArrow} size={18} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-            <button className={styles.backButton} type="button" onClick={() => setStep("names")}>
-              <ArrowLeft size={16} aria-hidden="true" /> Voltar
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => { setError(""); setScreen("names"); }}>
+              Continuar
             </button>
           </div>
         )}
 
-        {step === "loading" && (
-          <div className={`${styles.content} ${styles.loadingContent}`} role="status" aria-live="polite">
-            <div className={styles.loadingIcon} aria-hidden="true">
-              <Gift size={34} />
-              <span><CandyCane size={17} /></span>
+        {screen === "names" && (
+          <div className={styles.content}>
+            <p className={styles.eyebrow}>Agora, os nomes</p>
+            <h1 id="quiz-title" className={styles.title}>Quais são os nomes de vocês?</h1>
+            <p className={styles.description}>Coloque seu nome primeiro e depois os nomes das outras pessoas da família.</p>
+
+            <div className={styles.nameGrid}>
+              {Array.from({ length: memberCount }, (_, index) => (
+                <label className={styles.field} key={index}>
+                  <span>{index === 0 ? "Você" : `${index + 1}ª pessoa`}</span>
+                  <input
+                    className={styles.input}
+                    type="text"
+                    autoComplete="off"
+                    maxLength={60}
+                    placeholder={index === 0 ? "Seu nome" : `Nome da ${index + 1}ª pessoa`}
+                    value={names[index] ?? ""}
+                    onChange={(event) => updateName(index, event.target.value)}
+                    aria-invalid={Boolean(error) && !(names[index] ?? "").trim()}
+                  />
+                </label>
+              ))}
             </div>
-            <p className={styles.eyebrow}>Só um instante</p>
-            <h1 id="quiz-title" className={styles.title}>Estamos criando seu <span>Amigo Secreto Natalino</span></h1>
-            <p className={styles.subtitle}>Estamos organizando os detalhes para preparar uma surpresa especial.</p>
-            <div className={styles.loadingTrack} aria-hidden="true"><span /></div>
-            <p className={styles.loadingHint}>Preparando a magia do Natal…</p>
+
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={continueWithNames} disabled={!namesReady}>
+              Começar
+            </button>
           </div>
         )}
 
-        {step !== "loading" && (
-          <footer className={styles.footer}>
-            Feito para reunir quem você gosta <span aria-hidden="true">♥</span>
-          </footer>
+        {screen === "details" && (
+          <div className={styles.content}>
+            <div className={styles.personStep}>
+              <span className={styles.personNumber} aria-hidden="true">{personIndex === 0 ? "Você" : personIndex + 1}</span>
+              <span>{personIndex === 0 ? "Sua história" : `${personIndex + 1}ª pessoa · ${currentName}`}</span>
+            </div>
+            <p className={styles.eyebrow}>Um detalhe que deixa a música única</p>
+            <h1 id="quiz-title" className={styles.title}>O que torna {personReference} especial?</h1>
+            <p className={styles.description}>{detailDescription}</p>
+
+            <label className={styles.field} htmlFor="person-detail">
+              <span>{personIndex === 0 ? "Conte um pouquinho sobre você" : `Conte um pouquinho sobre ${currentName}`}</span>
+              <textarea
+                className={styles.textarea}
+                id="person-detail"
+                maxLength={280}
+                placeholder={detailPlaceholder}
+                value={details[personIndex] ?? ""}
+                onChange={(event) => updateDetail(event.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby="detail-hint"
+              />
+            </label>
+            <div className={styles.inputMeta} id="detail-hint">
+              <span>Uma ou duas frases já ajudam a contar essa história.</span>
+              <span>{(details[personIndex] ?? "").length}/280</span>
+            </div>
+
+            <div className={styles.suggestions}>
+              <span className={styles.suggestionLabel}>IDEIAS PARA COMEÇAR</span>
+              <div className={styles.suggestionList}>
+                {currentSuggestions.map((suggestion) => (
+                  <button className={styles.suggestion} key={suggestion} type="button" onClick={() => applySuggestion(suggestion)}>
+                    {suggestion.charAt(0).toUpperCase() + suggestion.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={continueWithDetails} disabled={!detailReady}>
+              {personIndex < memberCount - 1 ? "Continuar" : "Preparar minha música"}
+            </button>
+          </div>
+        )}
+
+        {screen === "loading" && (
+          <div className={`${styles.content} ${styles.loading}`} role="status" aria-live="polite">
+            <div className={styles.loaderSpinner} aria-hidden="true" />
+            <p className={styles.eyebrow}>Histórias reunidas</p>
+            <h1 id="quiz-title" className={styles.title}>Estamos preparando sua oferta</h1>
+            <p className={styles.description}>Os nomes e detalhes da família estão prontos para acompanhar seu pedido.</p>
+            <div className={styles.loadingTrack} aria-hidden="true"><span /></div>
+            <div className={styles.familyPreview}>
+              <span>Uma música para</span>
+              <div className={styles.namePills}>
+                {names.map((name, index) => <span key={`${name}-${index}`}>{name}</span>)}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {screen === "offer" && (
+          <div className={`${styles.content} ${styles.offer}`}>
+            <p className={styles.eyebrow}>Uma canção só de vocês</p>
+            <h1 id="quiz-title" className={styles.title}>{names[0]?.trim()}, a história da sua família pode virar música.</h1>
+            <p className={styles.description}>
+              Uma música de Natal personalizada de até 2 minutos, criada com os nomes e detalhes que você compartilhou.
+            </p>
+            <div className={styles.offerCard}>
+              <p className={styles.offerLabel}>Música de Natal personalizada</p>
+              <div className={styles.offerPrice}><small>R$</small><strong>17</strong><span>,00</span></div>
+              <p className={styles.offerPayment}>Pagamento único</p>
+              <ul className={styles.offerList}>
+                <li>Com os nomes de {memberCount === 1 ? "1 pessoa" : `${memberCount} pessoas`} da sua família</li>
+                <li>Com os detalhes que tornam cada pessoa especial</li>
+                <li>Letra e música preparadas após a aprovação da compra</li>
+              </ul>
+              <label className={styles.offerFamilyField} htmlFor="music-family-name">
+                Nome da família (opcional)
+                <input
+                  className={styles.input}
+                  id="music-family-name"
+                  type="text"
+                  maxLength={80}
+                  autoComplete="off"
+                  placeholder="Ex.: Família Oliveira"
+                  value={familyName}
+                  onChange={(event) => setFamilyName(event.target.value)}
+                />
+              </label>
+              <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => void openCheckout()} disabled={checkoutBusy}>
+                {checkoutBusy ? "Preparando checkout..." : "Criar minha música por R$ 17"}
+              </button>
+              {checkoutError && <p className={styles.error} role="alert">{checkoutError}</p>}
+            </div>
+          </div>
         )}
       </section>
     </main>

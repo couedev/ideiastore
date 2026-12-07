@@ -18,6 +18,11 @@
   animation: natal-shinne 3.2s ease-in-out infinite;
 }
 
+.natal-shinne:disabled::after {
+  animation: none;
+  opacity: 0;
+}
+
 @keyframes natal-shinne {
   0%, 20% { transform: translateX(0) skewX(-25deg); }
   65%, 100% { transform: translateX(400%) skewX(-25deg); }

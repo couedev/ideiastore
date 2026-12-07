@@ -4,6 +4,14 @@
     {
       "path": "/api/sereja/retry-emails",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/musica-natal/gerar-letras",
+      "schedule": "5 12 * * *"
+    },
+    {
+      "path": "/api/musica-natal/processar-audios",
+      "schedule": "10 12 * * *"
     }
   ]
 }

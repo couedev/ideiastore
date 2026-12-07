@@ -22,13 +22,21 @@ export type SavedActivitiesQuiz = {
   ageBand?: AgeBand;
   ageLabel?: string;
   personName: string;
+  familyName: string;
   practiceArea?: PracticeArea;
   practiceAreaLabel?: string;
 };
 
-export type ActivitiesQuizAnswers = Omit<SavedActivitiesQuiz, "personName"> & {
+export type ActivitiesQuizAnswers = Omit<SavedActivitiesQuiz, "personName" | "familyName"> & {
   personName?: string;
+  familyName?: string;
 };
+
+export function formatFamilyName(value: string) {
+  const name = value.trim();
+  if (!name) return "";
+  return /^fam[ií]lia\b/i.test(name) ? name : `família ${name}`;
+}
 
 function isRelationship(value: unknown): value is QuizRelationship {
   return value === "patients"
@@ -81,6 +89,7 @@ function parseQuiz(rawData: string | null): SavedActivitiesQuiz | null {
       ageBand: isAgeBand(data.ageBand) ? data.ageBand : undefined,
       ageLabel: typeof data.ageLabel === "string" ? data.ageLabel : undefined,
       personName: typeof data.personName === "string" ? data.personName.trim() : "",
+      familyName: typeof data.familyName === "string" ? data.familyName.trim() : "",
       practiceArea: isPracticeArea(data.practiceArea) ? data.practiceArea : undefined,
       practiceAreaLabel: typeof data.practiceAreaLabel === "string" ? data.practiceAreaLabel : undefined,
     };
@@ -93,6 +102,7 @@ export function saveActivitiesQuiz(answers: ActivitiesQuizAnswers) {
   const serializedData = JSON.stringify({
     ...answers,
     personName: answers.personName?.trim() ?? "",
+    familyName: answers.familyName?.trim() ?? "",
   });
 
   try {

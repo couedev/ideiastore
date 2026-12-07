@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { getStoreUserById } from "./sereja-activation";
-import { getSupabaseConfig, hasPaidPurchase } from "./supabase-admin";
+import { getSupabaseConfig, hasPaidPurchaseOutsideMusic } from "./supabase-admin";
 
 export class AmigoSecretoAccessError extends Error {
   constructor(message: string, public status: number) {
@@ -22,8 +22,8 @@ export async function requirePaidCreator() {
     throw new AmigoSecretoAccessError("Sua sessão expirou. Entre novamente.", 401);
   }
 
-  if (!(await hasPaidPurchase(user.id))) {
-    throw new AmigoSecretoAccessError("Não encontramos uma compra aprovada para esta conta.", 403);
+  if (!(await hasPaidPurchaseOutsideMusic(user.id))) {
+    throw new AmigoSecretoAccessError("Não encontramos uma compra do Amigo Secreto para esta conta.", 403);
   }
 
   const profile = await getStoreUserById(user.id);

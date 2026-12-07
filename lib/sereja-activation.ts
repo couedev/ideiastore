@@ -250,30 +250,30 @@ async function sendBrevoMagicLink(email: string, name: string, actionLink: strin
     method: "POST",
     headers: { "api-key": apiKey, "Content-Type": "application/json" },
     body: JSON.stringify({
-      sender: { name: "Amigo Secreto Natalino", email: senderEmail },
+      sender: { name: "Ideia Store", email: senderEmail },
       to: [{ email, name }],
-      subject: "Seu acesso ao Amigo Secreto Natalino chegou!",
+      subject: "Seu acesso à Ideia Store está pronto",
       htmlContent: `<!doctype html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seu Amigo Secreto Natalino</title></head>
-<body style="margin:0;padding:0;background-color:#F8F5EA;color:#15362C;font-family:Arial,Helvetica,sans-serif">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F8F5EA">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seu acesso à Ideia Store</title></head>
+<body style="margin:0;padding:0;background-color:#FFF8ED;color:#2B2533;font-family:Arial,Helvetica,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFF8ED">
     <tr><td align="center" style="padding:32px 16px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e3e9df;border-radius:18px">
-        <tr><td style="border-top:6px solid #721218;padding:34px 30px 32px">
-          <p style="margin:0 0 20px;color:#721218;font-size:12px;font-weight:700;letter-spacing:2px">AMIGO SECRETO NATALINO</p>
-          <h1 style="margin:0 0 16px;color:#15362C;font-size:28px;line-height:1.2">Seu acesso está liberado, ${safeName}!</h1>
-          <p style="margin:0 0 24px;color:#48675d;font-size:16px;line-height:1.6">Seu Natal ficou mais divertido. Abra o aplicativo para conferir a brincadeira e compartilhar um link individual com cada participante.</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 26px;background-color:#F8F5EA;border-radius:12px">
-            <tr><td style="padding:18px 20px;color:#15362C;font-size:14px;line-height:1.6"><strong>Como funciona:</strong> cada pessoa abre o próprio link e raspa o cartão para descobrir quem tirou.</td></tr>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border:1px solid #eadfce;border-radius:20px">
+        <tr><td style="border-top:6px solid #C99B45;padding:34px 30px 32px">
+          <p style="margin:0 0 20px;color:#8A5B2B;font-size:12px;font-weight:700;letter-spacing:2px">&#9835; IDEIA STORE</p>
+          <h1 style="margin:0 0 16px;color:#263A32;font-size:28px;line-height:1.2">Seu acesso está pronto, ${safeName}!</h1>
+          <p style="margin:0 0 24px;color:#655B58;font-size:16px;line-height:1.6">Seu pedido foi confirmado. Clique no botão abaixo para acessar sua área, acompanhar o andamento e usar seu produto.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 26px;background-color:#FBF4E8;border:1px solid #F0E4D1;border-radius:12px">
+            <tr><td style="padding:18px 20px;color:#3C352F;font-size:14px;line-height:1.6"><strong>Seu espaço:</strong> entre com sua conta para ver os produtos vinculados a este e-mail.</td></tr>
           </table>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td align="center" bgcolor="#15362C" style="border-radius:12px">
-              <a href="${safeLink}" style="display:block;padding:17px 20px;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:.4px;text-decoration:none">ABRIR MEU AMIGO SECRETO</a>
+            <tr><td align="center" bgcolor="#263A32" style="border-radius:12px">
+              <a href="${safeLink}" style="display:block;padding:17px 20px;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:.4px;text-decoration:none">ACESSAR MINHA ÁREA</a>
             </td></tr>
           </table>
-          <p style="margin:24px 0 0;color:#62796f;font-size:12px;line-height:1.6">Se o botão não abrir, copie este link:<br><a href="${safeLink}" style="color:#721218;word-break:break-all">${safeLink}</a></p>
-          <p style="margin:26px 0 0;padding-top:18px;border-top:1px solid #e3e9df;color:#72867c;font-size:11px;line-height:1.6">Este link é pessoal e temporário. Se você não solicitou este acesso, pode ignorar este e-mail.</p>
+          <p style="margin:24px 0 0;color:#746A64;font-size:12px;line-height:1.6">Se o botão não abrir, copie este link:<br><a href="${safeLink}" style="color:#855A26;word-break:break-all">${safeLink}</a></p>
+          <p style="margin:26px 0 0;padding-top:18px;border-top:1px solid #EAE1D6;color:#827873;font-size:11px;line-height:1.6">Este link é pessoal e temporário. Se você não solicitou este acesso, pode ignorar este e-mail.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -282,11 +282,9 @@ async function sendBrevoMagicLink(email: string, name: string, actionLink: strin
 </html>`,
       textContent: `Olá, ${plainName}!
 
-Seu acesso ao Amigo Secreto Natalino está liberado. Abra o aplicativo para conferir a brincadeira e compartilhar um link individual com cada participante.
+Seu pedido foi confirmado. Acesse sua área para acompanhar o andamento e usar seu produto:
 
-Acesse: ${actionLink}
-
-Cada pessoa abre o próprio link e raspa o cartão para descobrir quem tirou.
+Acessar minha área: ${actionLink}
 
 Este link é pessoal e temporário. Se você não solicitou este acesso, pode ignorar este e-mail.`,
     }),

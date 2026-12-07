@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -23,7 +23,7 @@ import {
 import styles from "./funil.module.css";
 
 type Relationship = Exclude<QuizRelationship, "self">;
-type Step = "welcome" | "relationship" | "area" | "area-fit" | "age" | "explanation" | "name" | "loading";
+type Step = "welcome" | "relationship" | "area" | "area-fit" | "age" | "explanation" | "name" | "family-name" | "loading";
 
 const relationships = [
   { value: "patients", label: "Meus pacientes", icon: UserRound },
@@ -84,6 +84,7 @@ const progressByStep: Partial<Record<Step, number>> = {
   area: 3,
   "area-fit": 4,
   name: 5,
+  "family-name": 6,
 };
 
 export default function FunilAtividades() {
@@ -93,7 +94,7 @@ export default function FunilAtividades() {
   const [practiceArea, setPracticeArea] = useState<PracticeArea | null>(null);
   const [ageBand, setAgeBand] = useState<AgeBand | null>(null);
   const [personName, setPersonName] = useState("");
-  const [nameError, setNameError] = useState("");
+  const [familyName, setFamilyName] = useState("");
 
   useEffect(() => {
     if (step !== "loading") return;
@@ -112,7 +113,7 @@ export default function FunilAtividades() {
     return () => window.clearTimeout(timeout);
   }, [step]);
 
-  const totalSteps = relationship === "patients" ? 6 : 5;
+  const totalSteps = 6;
   const activeStep = step === "age"
     ? relationship === "patients" ? 5 : 3
     : step === "explanation"
@@ -126,10 +127,12 @@ export default function FunilAtividades() {
     setRelationship(value);
     setPracticeArea(null);
     setAgeBand(null);
+    setPersonName("");
+    setFamilyName("");
     setStep(value === "patients" ? "area" : "age");
   }
 
-  function prepareActivities(personName = "") {
+  function prepareActivities(personName = "", familyName = "") {
     if (!relationship || !ageBand) return;
 
     saveActivitiesQuiz({
@@ -139,14 +142,10 @@ export default function FunilAtividades() {
       practiceArea: relationship === "patients" ? practiceArea ?? undefined : undefined,
       practiceAreaLabel: relationship === "patients" ? selectedPracticeArea?.label : undefined,
       personName,
+      familyName,
     });
 
     setStep("loading");
-  }
-
-  function finishQuiz(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    prepareActivities(personName);
   }
 
   const progressLabel = `Etapa ${activeStep} de ${totalSteps}`;
@@ -345,7 +344,7 @@ export default function FunilAtividades() {
                   <p>E o melhor: bastam alguns minutos por dia, uma folha e uma caneta.</p>
                   <p>Vamos montar o plano de atividades ideal para {selectedRelationship.personReference}.</p>
                 </div>
-                <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => setStep("name")}>
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => setStep("name")}>
                   Continuar <ArrowRight size={18} aria-hidden="true" />
                 </button>
               </>
@@ -360,11 +359,16 @@ export default function FunilAtividades() {
           <div className={styles.content}>
             <div className={styles.intro}>
               <p className={styles.eyebrow}><Heart size={14} aria-hidden="true" /> Estamos quase lá</p>
-              <h1 id="quiz-title" className={styles.title}>Prontinho! Só falta <span>uma última informação.</span></h1>
+              <h1 id="quiz-title" className={styles.title}>Só falta dizer <span>quem vai receber as atividades.</span></h1>
               <p className={styles.subtitle}>{selectedRelationship.nameQuestion}</p>
             </div>
 
-            <form onSubmit={finishQuiz}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                setStep("family-name");
+              }}
+            >
               <label className={styles.fieldLabel} htmlFor="person-name">Nome</label>
               <input
                 className={styles.nameInput}
@@ -372,21 +376,56 @@ export default function FunilAtividades() {
                 name="person-name"
                 type="text"
                 value={personName}
-                onChange={(event) => {
-                  setPersonName(event.target.value);
-                  setNameError("");
-                }}
+                onChange={(event) => setPersonName(event.target.value)}
                 placeholder={selectedRelationship.namePlaceholder}
                 autoComplete="given-name"
                 maxLength={60}
                 required
               />
-              {nameError && <p className={styles.error} role="alert">{nameError}</p>}
+              <button className={styles.primaryButton} type="submit">
+                Continuar <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </form>
+            <button className={styles.backButton} type="button" onClick={() => setStep("explanation")}>
+              <ArrowLeft size={16} aria-hidden="true" /> Voltar
+            </button>
+          </div>
+        )}
+
+        {step === "family-name" && relationship !== "patients" && (
+          <div className={styles.content}>
+            <div className={styles.intro}>
+              <p className={styles.eyebrow}><Heart size={14} aria-hidden="true" /> Último toque de personalização</p>
+              <h1 id="quiz-title" className={styles.title}>Quer adicionar o <span>nome da sua família?</span></h1>
+              <p className={styles.subtitle}>Vamos usar esse nome para personalizar a apresentação das atividades.</p>
+            </div>
+
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                prepareActivities(personName, familyName);
+              }}
+            >
+              <label className={styles.fieldLabel} htmlFor="family-name">Nome da família (opcional)</label>
+              <input
+                className={styles.nameInput}
+                id="family-name"
+                name="family-name"
+                type="text"
+                value={familyName}
+                onChange={(event) => setFamilyName(event.target.value)}
+                placeholder="Ex.: Família Almeida"
+                autoComplete="off"
+                maxLength={60}
+              />
               <button className={styles.primaryButton} type="submit">
                 Preparar meu plano <ArrowRight size={18} aria-hidden="true" />
               </button>
             </form>
-            <button className={styles.backButton} type="button" onClick={() => setStep("explanation")}>
+            <button className={styles.backButton} type="button" onClick={() => prepareActivities(personName)}>
+              Pular sem informar o nome
+            </button>
+            <button className={styles.backButton} type="button" onClick={() => setStep("name")}>
               <ArrowLeft size={16} aria-hidden="true" /> Voltar
             </button>
           </div>

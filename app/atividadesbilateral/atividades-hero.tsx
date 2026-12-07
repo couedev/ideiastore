@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
-import { useActivitiesQuiz, type SavedActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
+import { formatFamilyName, useActivitiesQuiz, type SavedActivitiesQuiz } from "@/lib/atividades-bilaterais-quiz";
 import styles from "./atividades-hero.module.css";
 
 function getPersonalizedOpening(quiz: SavedActivitiesQuiz | null) {
@@ -11,6 +11,10 @@ function getPersonalizedOpening(quiz: SavedActivitiesQuiz | null) {
   if (quiz.relationship === "patients") {
     const area = quiz.practiceAreaLabel ?? "sua área de atuação";
     return `Materiais para apoiar sua prática em ${area.toLowerCase()}`;
+  }
+
+  if (quiz.familyName) {
+    return `As atividades para a ${formatFamilyName(quiz.familyName)} estão prontas!`;
   }
 
   const named = quiz.personName ? `, ${quiz.personName}` : "";

@@ -1,7 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { findOrCreatePurchasedUser, getStoreUserById, isAuthUserEmailConfirmed, sendPendingActivation } from "../../../lib/sereja-activation";
+import { generateLyricsForOrder } from "../../../lib/musica-natal-letras";
 import { supabaseAdminFetch } from "../../../lib/supabase-admin";
+
+export const maxDuration = 120;
 
 type SerejaPayload = {
   id?: unknown;
@@ -76,6 +79,46 @@ async function finalizeDraw(externalRef: string, userId: string, saleId: string)
   if (!response.ok) throw new Error(`Não foi possível finalizar o sorteio (${response.status}).`);
 }
 
+async function finalizeQuizOrder(externalRef: string, userId: string, saleId: string) {
+  if (!uuidPattern.test(externalRef)) return null;
+
+  const params = new URLSearchParams({ select: "id", id: `eq.${externalRef}`, limit: "1" });
+  const lookup = await supabaseAdminFetch(`/rest/v1/musicas_natalinas?${params}`);
+  if (!lookup.ok) throw new Error(`Não foi possível consultar o pedido da música (${lookup.status}).`);
+  const musicOrders = await lookup.json() as Array<{ id: string }>;
+
+  if (!musicOrders.length) {
+    await finalizeDraw(externalRef, userId, saleId);
+    return null;
+  }
+
+  const response = await supabaseAdminFetch("/rest/v1/rpc/finalizar_musica_natal_da_venda", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      p_rascunho_id: externalRef,
+      p_usuario_id: userId,
+      p_venda_id: saleId,
+    }),
+  });
+  if (!response.ok) throw new Error(`Não foi possível vincular a música à compra (${response.status}).`);
+  return musicOrders[0].id;
+}
+
+function scheduleLyrics(orderId: string | null) {
+  if (!orderId) return;
+  after(async () => {
+    try {
+      await generateLyricsForOrder(orderId);
+    } catch (error) {
+      console.error("Falha ao iniciar a letra após o pagamento", {
+        orderId,
+        message: error instanceof Error ? error.message : "erro desconhecido",
+      });
+    }
+  });
+}
+
 async function updateReversedPurchase(saleId: string, status: "refunded" | "chargeback") {
   const params = new URLSearchParams({
     sereja_venda_id: `eq.${saleId}`,
@@ -87,6 +130,14 @@ async function updateReversedPurchase(saleId: string, status: "refunded" | "char
     body: JSON.stringify({ status }),
   });
   if (!response.ok) throw new Error(`Não foi possível atualizar o estorno (${response.status}).`);
+
+  const musicParams = new URLSearchParams({ sereja_venda_id: `eq.${saleId}`, status: "eq.paid" });
+  const musicResponse = await supabaseAdminFetch(`/rest/v1/musicas_natalinas?${musicParams}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ status }),
+  });
+  if (!musicResponse.ok) throw new Error(`Não foi possível atualizar o pedido da música (${musicResponse.status}).`);
 }
 
 function acceptedProductIds() {
@@ -183,7 +234,7 @@ export async function POST(request: Request) {
     const duplicateEvent = await findPurchase("sereja_event_id", eventId);
     if (duplicateEvent) {
       if (duplicateEvent.status === "paid") {
-        await finalizeDraw(externalRef, duplicateEvent.usuario_id, saleId);
+        scheduleLyrics(await finalizeQuizOrder(externalRef, duplicateEvent.usuario_id, saleId));
         const profile = await getStoreUserById(duplicateEvent.usuario_id);
         if (profile && ["pending", "failed"].includes(profile.convite_status)
           && !(await isAuthUserEmailConfirmed(profile.id))) {
@@ -199,7 +250,7 @@ export async function POST(request: Request) {
     const duplicateSale = await findPurchase("sereja_venda_id", saleId);
     if (duplicateSale) {
       if (duplicateSale.status === "paid") {
-        await finalizeDraw(externalRef, duplicateSale.usuario_id, saleId);
+        scheduleLyrics(await finalizeQuizOrder(externalRef, duplicateSale.usuario_id, saleId));
         const profile = await getStoreUserById(duplicateSale.usuario_id);
         if (profile && ["pending", "failed"].includes(profile.convite_status)
           && !(await isAuthUserEmailConfirmed(profile.id))) {
@@ -220,7 +271,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, duplicate: true });
     }
 
-    await finalizeDraw(externalRef, savedPurchase.usuario_id, saleId);
+    scheduleLyrics(await finalizeQuizOrder(externalRef, savedPurchase.usuario_id, saleId));
 
     if (["pending", "failed"].includes(profile.convite_status)
       && !(user.email_confirmed_at || user.confirmed_at)) {

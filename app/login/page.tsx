@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Gift } from "lucide-react";
+import { Music2 } from "lucide-react";
 import LoginForm from "./login-form";
 import styles from "./page.module.css";
 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Entrar | Amigo Secreto Natalino",
-  description: "Acesse sua conta do Amigo Secreto Natalino.",
+  title: "Entrar | Música Natalina Personalizada",
+  description: "Acesse sua música de Natal personalizada.",
 };
 
 export default async function LoginPage({
@@ -22,23 +22,23 @@ export default async function LoginPage({
       <section className={styles.phone} aria-labelledby="login-title">
         <div className={styles.glow} aria-hidden="true" />
         <header className={styles.header}>
-          <a className={styles.brand} href="/login" aria-label="Amigo Secreto Natalino">
-            <span className={styles.brandMark} aria-hidden="true"><Gift size={20} /></span>
-            <span>Amigo Secreto</span>
+          <a className={styles.brand} href="/login" aria-label="Música Natalina Personalizada">
+            <span className={styles.brandMark} aria-hidden="true"><Music2 size={20} /></span>
+            <span>Música de Natal</span>
           </a>
-          <span className={styles.headerLabel}>ÁREA DE ACESSO</span>
+          <span className={styles.headerLabel}>ACESSO À SUA MÚSICA</span>
         </header>
 
         <div className={styles.content}>
           <div className={styles.art} aria-hidden="true">
-            <Gift className={styles.appIcon} />
+            <Music2 className={styles.appIcon} />
           </div>
 
           <div className={styles.intro}>
-            <p className={styles.eyebrow}>Amigo Secreto Natalino</p>
-            <h1 id="login-title" className={styles.title}>Entre na sua conta</h1>
+            <p className={styles.eyebrow}>Sua música natalina</p>
+            <h1 id="login-title" className={styles.title}>Acesse sua música de Natal</h1>
             <p className={styles.subtitle}>
-              Acesse sua conta para continuar com a brincadeira de Natal.
+              Entre na sua conta para encontrar a música personalizada que preparamos para você.
             </p>
           </div>
 
@@ -55,11 +55,11 @@ export default async function LoginPage({
 
           <LoginForm />
 
-          <p className={styles.footer}>Acesso do Amigo Secreto Natalino</p>
+          <p className={styles.footer}>Acesso à sua música natalina personalizada</p>
         </div>
 
         <div className={styles.bottomNote}>
-          <span aria-hidden="true">✦</span> Uma surpresa especial espera por você
+          <span aria-hidden="true">✦</span> Uma lembrança musical para celebrar o seu Natal
         </div>
       </section>
     </main>

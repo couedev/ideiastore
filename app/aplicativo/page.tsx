@@ -1,16 +1,86 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Gift, LockKeyhole, LogOut, RefreshCw } from "lucide-react";
+import { Gift, LockKeyhole, LogOut, Music2, RefreshCw } from "lucide-react";
 import PasswordForm from "./password-form";
 import SecretSantaDashboard from "./secret-santa-dashboard";
+import MusicDashboard, { type MusicOrderView } from "./music-dashboard";
 import AppTabBar from "./app-tabbar";
 import { signOut } from "../login/actions";
 
 type PasswordSetup = "checking" | "required" | "complete" | "error";
+type ProductData = { hasSorteio: boolean; orders: MusicOrderView[] };
+
+async function fetchProductData(): Promise<ProductData> {
+  const response = await fetch("/api/musica-natal/meus-pedidos", { cache: "no-store" });
+  const result = await response.json().catch(() => null) as (ProductData & { error?: string }) | null;
+  if (!response.ok || !result || !Array.isArray(result.orders)) {
+    throw new Error(result?.error || "Não foi possível carregar seus produtos.");
+  }
+  return result;
+}
 
 export default function AplicativoPage() {
   const [passwordSetup, setPasswordSetup] = useState<PasswordSetup>("checking");
+  const [productData, setProductData] = useState<ProductData | null>(null);
+  const [productError, setProductError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeProduct, setActiveProduct] = useState<"musica" | "sorteio">("musica");
+
+  useEffect(() => {
+    let active = true;
+    void fetchProductData()
+      .then((result) => {
+        if (!active) return;
+        setProductData(result);
+        setProductError("");
+        const requested = new URLSearchParams(window.location.search).get("aba");
+        setActiveProduct(requested === "sorteio" && result.hasSorteio ? "sorteio"
+          : result.orders.length ? "musica" : "sorteio");
+      })
+      .catch((error) => {
+        if (active) setProductError(error instanceof Error ? error.message : "Não foi possível carregar seus produtos.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  const hasPendingMusic = Boolean(productData?.orders.some((order) => order.audioStatus !== "ready" && !order.needsReview));
+  useEffect(() => {
+    if (!hasPendingMusic) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void fetchProductData().then((result) => {
+          setProductData(result);
+          setProductError("");
+        }).catch(() => undefined);
+      }
+    }, 20_000);
+    return () => window.clearInterval(timer);
+  }, [hasPendingMusic]);
+
+  async function refreshNow() {
+    setRefreshing(true);
+    try {
+      const result = await fetchProductData();
+      setProductData(result);
+      setProductError("");
+    } catch (error) {
+      setProductError(error instanceof Error ? error.message : "Não foi possível atualizar sua música.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  function selectProduct(tab: "musica" | "sorteio") {
+    setActiveProduct(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("aba", tab);
+    window.history.replaceState(null, "", url);
+  }
+
+  const hasMusic = Boolean(productData?.orders.length);
+  const hasSorteio = Boolean(productData?.hasSorteio);
+  const showingMusic = hasMusic && (activeProduct === "musica" || !hasSorteio);
 
   useEffect(() => {
     let active = true;
@@ -36,18 +106,18 @@ export default function AplicativoPage() {
     <>
     <main className={`flex min-h-screen items-center justify-center bg-background px-5 pt-10 text-foreground ${passwordSetup === "complete" ? "pb-32" : "pb-10"}`}>
       <section
-        className={`w-full rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10 ${passwordSetup === "complete" ? "max-w-3xl" : "max-w-lg"}`}
+        className={`w-full rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10 ${passwordSetup === "complete" ? (showingMusic ? "max-w-4xl" : "max-w-3xl") : "max-w-lg"}`}
         aria-live="polite"
       >
         <div className="mb-8 flex items-center gap-3">
           <span className="grid size-12 place-items-center rounded-2xl bg-[#15362C] text-[#F8F5EA]">
-            <Gift size={24} aria-hidden="true" />
+            {showingMusic ? <Music2 size={24} aria-hidden="true" /> : <Gift size={24} aria-hidden="true" />}
           </span>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#721218]">
-              Amigo Secreto
+              {showingMusic ? "Música personalizada" : hasSorteio ? "Amigo Secreto" : "Ideia Store"}
             </p>
-            <p className="text-sm font-semibold text-[#15362C]/65">Natalino</p>
+            <p className="text-sm font-semibold text-[#15362C]/65">Seu espaço de Natal</p>
           </div>
         </div>
 
@@ -84,7 +154,7 @@ export default function AplicativoPage() {
             </p>
             <h1 className="text-2xl font-bold tracking-tight">Crie uma senha para sua conta</h1>
             <p className="mt-3 mb-6 text-sm leading-6 text-[#15362C]/65">
-              Use sua senha para voltar ao Amigo Secreto Natalino com facilidade.
+              Use sua senha para voltar aos seus produtos com facilidade.
             </p>
             <PasswordForm
               variant="onboarding"
@@ -93,9 +163,34 @@ export default function AplicativoPage() {
           </div>
         )}
 
-        {passwordSetup === "complete" && (
+        {passwordSetup === "complete" && !productData && !productError && (
+          <div className="py-6 text-center">
+            <p className="text-lg font-semibold">Carregando seus produtos</p>
+            <p className="mt-2 text-sm text-[#15362C]/65">Estamos preparando sua área.</p>
+          </div>
+        )}
+
+        {passwordSetup === "complete" && productError && !productData && (
+          <div className="py-4 text-center" role="alert">
+            <h1 className="text-2xl font-bold tracking-tight">Não conseguimos carregar seus produtos</h1>
+            <p className="mt-3 text-sm leading-6 text-[#15362C]/65">{productError}</p>
+            <button className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#15362C] px-5 font-semibold text-white" type="button" onClick={() => void refreshNow()}>
+              <RefreshCw size={17} aria-hidden="true" /> Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {passwordSetup === "complete" && productData && (
           <div>
-            <SecretSantaDashboard />
+            {showingMusic ? (
+              <MusicDashboard orders={productData.orders} onRefresh={() => void refreshNow()} refreshing={refreshing} />
+            ) : hasSorteio ? (
+              <SecretSantaDashboard />
+            ) : (
+              <p className="py-6 text-center text-sm text-[#15362C]/65">Não encontramos produtos disponíveis nesta conta.</p>
+            )}
+
+            {productError && <p className="mt-4 text-sm text-[#721218]" role="alert">{productError}</p>}
 
             <details className="mt-10 rounded-2xl border border-[#15362C]/10 bg-[#F8F5EA]/70 p-4">
               <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold marker:hidden">
@@ -119,7 +214,13 @@ export default function AplicativoPage() {
         )}
       </section>
     </main>
-    {passwordSetup === "complete" && <AppTabBar active="sorteio" />}
+    {passwordSetup === "complete" && productData && hasSorteio && (
+      <AppTabBar
+        active={showingMusic ? "musica" : "sorteio"}
+        hasMusic={hasMusic}
+        onSelect={selectProduct}
+      />
+    )}
     </>
   );
 }
