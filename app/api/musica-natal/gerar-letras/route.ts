@@ -14,6 +14,27 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Geração de letras não configurada." }, { status: 503 });
   }
 
+  const requestedOrderId = new URL(request.url).searchParams.get("pedido");
+  if (requestedOrderId !== null) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedOrderId)) {
+      return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
+    }
+    try {
+      const result = await generateLyricsForOrder(requestedOrderId);
+      return NextResponse.json({
+        processed: result === "skipped" ? 0 : 1,
+        ready: result === "ready" ? 1 : 0,
+        failed: result === "failed" ? 1 : 0,
+        skipped: result === "skipped" ? 1 : 0,
+      });
+    } catch (error) {
+      console.error("Falha ao reprocessar letra de um pedido", {
+        message: error instanceof Error ? error.message : "erro desconhecido",
+      });
+      return NextResponse.json({ error: "Falha temporária no processamento." }, { status: 503 });
+    }
+  }
+
   const expiredLease = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   const params = new URLSearchParams({
     select: "id",
