@@ -1,45 +1,45 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { signIn, type LoginState } from "./actions";
+import { useState, type FormEvent } from "react";
+import { LockKeyhole, Mail } from "lucide-react";
 import styles from "./page.module.css";
 
-const initialState: LoginState = { error: "" };
+type Feedback = { kind: "error" | "success"; message: string };
 
 export default function LoginForm() {
-  const [state, formAction, pending] = useActionState(signIn, initialState);
-  const [mostrarSenha, setMostrarSenha] = useState(false);
   const [email, setEmail] = useState("");
-  const [linkPending, setLinkPending] = useState(false);
-  const [linkMessage, setLinkMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  async function requestAccessLink() {
-    setLinkMessage("");
+  async function requestAccessLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setFeedback(null);
+
     const normalizedEmail = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
-      setLinkMessage("Digite um e-mail válido para receber o link.");
+      setFeedback({ kind: "error", message: "Digite um e-mail válido para receber o link." });
       return;
     }
 
-    setLinkPending(true);
+    setPending(true);
     const response = await fetch("/api/auth/request-link", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: normalizedEmail }),
     }).catch(() => null);
-    setLinkPending(false);
+    setPending(false);
 
     if (!response?.ok) {
-      setLinkMessage("Não foi possível solicitar o link agora. Tente novamente em instantes.");
+      setFeedback({ kind: "error", message: "Não foi possível solicitar o link agora. Tente novamente em instantes." });
       return;
     }
 
-    setLinkMessage("Se este e-mail tiver uma compra aprovada, enviaremos um link para acessar sua conta.");
+    setFeedback({ kind: "success", message: "Se este e-mail tiver uma compra aprovada, enviaremos um link para acessar sua conta." });
   }
 
   return (
-    <form className={styles.form} action={formAction}>
+    <form className={styles.form} onSubmit={(event) => void requestAccessLink(event)}>
       <label className={styles.label} htmlFor="email">Seu e-mail</label>
       <div className={styles.inputWrap}>
         <Mail className={styles.inputIcon} size={18} aria-hidden="true" />
@@ -48,54 +48,24 @@ export default function LoginForm() {
           id="email"
           name="email"
           type="email"
-          placeholder="Seu e-mail"
+          placeholder="E-mail usado na compra"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => { setEmail(event.target.value); setFeedback(null); }}
           autoComplete="email"
           autoCapitalize="none"
+          disabled={pending}
           required
         />
       </div>
-
-      <div className={styles.passwordHeading}>
-        <label className={styles.label} htmlFor="password">Sua senha</label>
-      </div>
-      <div className={styles.inputWrap}>
-        <LockKeyhole className={styles.inputIcon} size={18} aria-hidden="true" />
-        <input
-          className={styles.input}
-          id="password"
-          name="password"
-          type={mostrarSenha ? "text" : "password"}
-          placeholder="Digite sua senha"
-          autoComplete="current-password"
-          required
-        />
-        <button
-          className={styles.revealButton}
-          type="button"
-          aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-          onClick={() => setMostrarSenha((visivel) => !visivel)}
-        >
-          {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
-      </div>
-
-      {state.error && <p className={styles.error} role="alert">{state.error}</p>}
 
       <button className={styles.submit} type="submit" disabled={pending}>
-        {pending ? <><span className={styles.spinner} /> Entrando...</> : <>Entrar na minha conta <span aria-hidden="true">→</span></>}
+        {pending ? <><span className={styles.spinner} /> Enviando link...</> : <>Receber link de acesso <span aria-hidden="true">→</span></>}
       </button>
-
-      <button
-        className={styles.magicLinkButton}
-        type="button"
-        onClick={requestAccessLink}
-        disabled={linkPending}
-      >
-        {linkPending ? "Enviando link..." : "Receber um link de acesso"}
-      </button>
-      {linkMessage && <p className={styles.magicLinkMessage} role="status">{linkMessage}</p>}
+      {feedback && (
+        <p className={feedback.kind === "error" ? styles.error : styles.magicLinkMessage} role={feedback.kind === "error" ? "alert" : "status"}>
+          {feedback.message}
+        </p>
+      )}
 
       <p className={styles.secureNote}>
         <LockKeyhole size={13} aria-hidden="true" /> Acesso seguro e protegido

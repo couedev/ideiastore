@@ -4,9 +4,9 @@ import MagicLinkCallback from "./magic-link-callback";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "Acessando | Amigo Secreto Natalino",
+  title: "Acessando | Ideia Store",
   referrer: "no-referrer",
-  description: "Validando seu link de acesso ao Amigo Secreto Natalino.",
+  description: "Validando seu link de acesso à Ideia Store.",
 };
 
 export default function ActivatePage() {

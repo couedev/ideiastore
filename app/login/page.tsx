@@ -38,7 +38,7 @@ export default async function LoginPage({
             <p className={styles.eyebrow}>Sua música natalina</p>
             <h1 id="login-title" className={styles.title}>Acesse sua música de Natal</h1>
             <p className={styles.subtitle}>
-              Entre na sua conta para encontrar a música personalizada que preparamos para você.
+              Digite o e-mail usado na compra. Enviaremos um link para acessar sua música.
             </p>
           </div>
 

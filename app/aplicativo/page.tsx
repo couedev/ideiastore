@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { ChevronRight, Gift, LockKeyhole, LogOut, Music2, RefreshCw } from "lucide-react";
-import PasswordForm from "./password-form";
 import SecretSantaDashboard from "./secret-santa-dashboard";
 import MusicDashboard, { type MusicOrderView } from "./music-dashboard";
 import AppTabBar from "./app-tabbar";
 import { signOut } from "../login/actions";
 
-type PasswordSetup = "checking" | "required" | "complete" | "error";
 type ProductData = { hasSorteio: boolean; orders: MusicOrderView[] };
 
 async function fetchProductData(): Promise<ProductData> {
@@ -21,7 +19,6 @@ async function fetchProductData(): Promise<ProductData> {
 }
 
 export default function AplicativoPage() {
-  const [passwordSetup, setPasswordSetup] = useState<PasswordSetup>("checking");
   const [productData, setProductData] = useState<ProductData | null>(null);
   const [productError, setProductError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -82,35 +79,15 @@ export default function AplicativoPage() {
   const hasSorteio = Boolean(productData?.hasSorteio);
   const showingMusic = hasMusic && (activeProduct === "musica" || !hasSorteio);
 
-  useEffect(() => {
-    let active = true;
-
-    void fetch("/api/auth/password-status", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Não foi possível verificar o acesso.");
-        return response.json() as Promise<{ needsPassword: boolean }>;
-      })
-      .then(({ needsPassword }) => {
-        if (active) setPasswordSetup(needsPassword ? "required" : "complete");
-      })
-      .catch(() => {
-        if (active) setPasswordSetup("error");
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
     <>
     <main className={`flex min-h-screen items-center justify-center text-foreground ${showingMusic
       ? "bg-white px-0 pt-0 sm:bg-background sm:px-5 sm:pt-10"
-      : "bg-background px-5 pt-10"} ${passwordSetup === "complete" ? "pb-32" : "pb-10"}`}>
+      : "bg-background px-5 pt-10"} ${hasSorteio ? "pb-32" : "pb-10"}`}>
       <section
-        className={showingMusic && passwordSetup === "complete"
+        className={showingMusic
           ? "min-h-screen w-full max-w-4xl bg-white p-4 sm:min-h-0 sm:rounded-[2rem] sm:border sm:border-[#15362C]/10 sm:p-10 sm:shadow-[0_24px_80px_rgba(21,54,44,0.10)]"
-          : `w-full rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10 ${passwordSetup === "complete" ? "max-w-3xl" : "max-w-lg"}`}
+          : "w-full max-w-3xl rounded-[2rem] border border-[#15362C]/10 bg-white p-7 shadow-[0_24px_80px_rgba(21,54,44,0.10)] sm:p-10"}
         aria-live="polite"
       >
         <div className={`mb-8 flex items-center ${showingMusic ? "gap-4 sm:gap-5" : "gap-3"}`}>
@@ -129,56 +106,14 @@ export default function AplicativoPage() {
           </div>
         </div>
 
-        {passwordSetup === "checking" && (
-          <div className="py-6 text-center">
-            <p className="text-lg font-semibold">Preparando seu acesso</p>
-            <p className="mt-2 text-sm leading-6 text-[#15362C]/65">
-              Estamos conferindo sua conta. Isso leva só um instante.
-            </p>
-          </div>
-        )}
-
-        {passwordSetup === "error" && (
-          <div className="py-4 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">Não conseguimos confirmar seu acesso</h1>
-            <p className="mt-3 text-sm leading-6 text-[#15362C]/65">
-              Confira sua conexão e tente novamente.
-            </p>
-            <button
-              className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#15362C] px-5 font-semibold text-white transition hover:bg-[#15362C]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721218]"
-              type="button"
-              onClick={() => window.location.reload()}
-            >
-              <RefreshCw size={17} aria-hidden="true" />
-              Tentar novamente
-            </button>
-          </div>
-        )}
-
-        {passwordSetup === "required" && (
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#721218]">
-              Quase lá
-            </p>
-            <h1 className="text-2xl font-bold tracking-tight">Crie uma senha para sua conta</h1>
-            <p className="mt-3 mb-6 text-sm leading-6 text-[#15362C]/65">
-              Use sua senha para voltar aos seus produtos com facilidade.
-            </p>
-            <PasswordForm
-              variant="onboarding"
-              onComplete={() => setPasswordSetup("complete")}
-            />
-          </div>
-        )}
-
-        {passwordSetup === "complete" && !productData && !productError && (
+        {!productData && !productError && (
           <div className="py-6 text-center">
             <p className="text-lg font-semibold">Carregando seus produtos</p>
             <p className="mt-2 text-sm text-[#15362C]/65">Estamos preparando sua área.</p>
           </div>
         )}
 
-        {passwordSetup === "complete" && productError && !productData && (
+        {productError && !productData && (
           <div className="py-4 text-center" role="alert">
             <h1 className="text-2xl font-bold tracking-tight">Não conseguimos carregar seus produtos</h1>
             <p className="mt-3 text-sm leading-6 text-[#15362C]/65">{productError}</p>
@@ -188,7 +123,7 @@ export default function AplicativoPage() {
           </div>
         )}
 
-        {passwordSetup === "complete" && productData && (
+        {productData && (
           <div>
             {showingMusic ? (
               <MusicDashboard orders={productData.orders} onRefresh={() => void refreshNow()} refreshing={refreshing} />
@@ -207,7 +142,9 @@ export default function AplicativoPage() {
                 <ChevronRight className="ml-auto" size={21} aria-hidden="true" />
               </summary>
               <div className="mt-5 border-t border-[#15362C]/10 pt-5">
-                <PasswordForm />
+                <p className="text-sm leading-6 text-[#15362C]/65">
+                  Para entrar novamente, solicite um link de acesso com o e-mail usado na compra.
+                </p>
                 <form action={signOut} className="mt-5">
                   <button
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#15362C]/20 px-4 text-sm font-semibold text-[#15362C] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721218]"
@@ -223,7 +160,7 @@ export default function AplicativoPage() {
         )}
       </section>
     </main>
-    {passwordSetup === "complete" && productData && hasSorteio && (
+    {productData && hasSorteio && (
       <AppTabBar
         active={showingMusic ? "musica" : "sorteio"}
         hasMusic={hasMusic}

@@ -18,7 +18,7 @@ export default function MagicLinkCallback() {
     window.history.replaceState(null, "", window.location.pathname);
 
     if (!tokenHash) {
-      setError("Este link expirou ou já foi usado. Solicite um novo link de acesso.");
+      queueMicrotask(() => setError("Este link expirou ou já foi usado. Solicite um novo link de acesso."));
       return;
     }
 

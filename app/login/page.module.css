@@ -53,13 +53,11 @@
 .subtitle { margin: 11px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .form { display: flex; flex-direction: column; }
 .label { display: block; margin: 0 0 8px 2px; color: var(--ink); font-size: 12px; font-weight: 700; }
-.passwordHeading { margin-top: 18px; }
 .inputWrap { position: relative; display: flex; min-height: 52px; align-items: center; border: 1px solid #263A3226; border-radius: 15px; background: #FFFFFF; transition: border-color 160ms ease, box-shadow 160ms ease; }
 .inputWrap:focus-within { border-color: #A87228; box-shadow: 0 0 0 3px #C99B4522; }
 .inputIcon { flex: none; margin-left: 15px; color: #82796E; }
 .input { width: 100%; min-width: 0; height: 50px; padding: 0 13px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
 .input::placeholder { color: #9A9288; }
-.revealButton { display: grid; width: 46px; height: 48px; flex: none; place-items: center; border: 0; background: transparent; color: #82796E; cursor: pointer; }
 .error { margin: 12px 2px 0; color: #9A3D35; font-size: 12px; line-height: 1.45; }
 .accessNotice { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #A8722840; border-radius: 13px; background: #FBF3E4; color: #70501F; font-size: 12px; line-height: 1.5; }
 .submit { display: flex; min-height: 54px; align-items: center; justify-content: center; gap: 11px; margin-top: 23px; border: 0; border-radius: 16px; background: #263A32; box-shadow: 0 10px 20px #263A3224; color: white; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease; }
@@ -73,8 +71,6 @@
 .footer a:hover { text-decoration: underline; }
 .bottomNote { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: auto; padding: 18px 20px max(20px, env(safe-area-inset-bottom)); color: #82796E; font-size: 10px; }
 .bottomNote span { color: #A87228; }
-.magicLinkButton { margin-top: 16px; padding: 10px; border: 0; background: transparent; color: #41544A; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.magicLinkButton:disabled { cursor: wait; opacity: .65; }
 .magicLinkMessage { margin: 4px 2px 0; color: #746C62; font-size: 11px; line-height: 1.5; text-align: center; }
 
 @media (min-height: 850px) { .content { padding-top: 34px; } .art { margin-bottom: 31px; } }
