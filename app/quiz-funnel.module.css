@@ -164,7 +164,12 @@
 .namePills span { padding: 8px 12px; border: 1px solid #E9E1D4; border-radius: 999px; background: #FFFFFFA6; color: #48574D; font-size: 11px; font-weight: 700; }
 
 .offer { text-align: center; }
-.offerCard { margin: 28px auto 0; padding: 26px; border: 1px solid #E9D7D5; border-radius: 22px; background: #FFFFFF; box-shadow: 0 14px 36px #263A3212; text-align: left; }
+.offerBanner { display: block; width: 100%; height: auto; margin: 18px auto 0; }
+.offerMoment { display: flex; align-items: center; gap: 12px; margin: 18px auto 0; padding: 12px 14px; border: 1px solid #EAD7D5; border-radius: 14px; background: #FEF8F4; text-align: left; }
+.offerMomentIcon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: #F7E6E5; color: var(--accent); font-size: 25px; line-height: 1; }
+.offerMoment p { min-width: 0; margin: 0; color: #4B574F; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.offerMoment strong { color: var(--accent); font-weight: 750; }
+.offerCard { margin: 18px auto 0; padding: 26px; border: 1px solid #E9D7D5; border-radius: 22px; background: #FFFFFF; box-shadow: 0 14px 36px #263A3212; text-align: left; }
 .offerLabel { margin: 0; color: var(--ink); font-size: 16px; font-weight: 750; }
 .offerOriginalPrice { margin: 18px 0 0; color: #82796E; font-size: 14px; font-weight: 600; line-height: 1.2; }
 .offerOriginalPrice del { text-decoration-thickness: 1px; }
@@ -191,6 +196,7 @@
   .title { font-size: clamp(28px, 8vw, 36px); letter-spacing: -1px; }
   .description { font-size: 13px; }
   .loading { padding-top: 64px; }
+  .offerBanner { width: calc(100% + 52px); max-width: none; margin-left: -26px; }
 }
 
 @media (max-width: 420px) {
@@ -200,6 +206,7 @@
   .counterButton { width: 50px; height: 50px; }
   .counter { padding: 12px; }
   .suggestion { font-size: 10px; }
+  .offerBanner { width: calc(100% + 44px); margin-left: -22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -56,6 +56,10 @@ export default function QuizFunnel() {
   const detailPlaceholder = `Ex.: ${currentName} sempre anima os encontros da família com seu bom humor.`;
   const namesReady = resizeValues(names, memberCount).every((name) => name.trim().length > 0);
   const detailReady = Boolean(details[personIndex]?.trim());
+  const featuredNames = names.slice(0, 3).map((name) => name.trim()).filter(Boolean);
+  const featuredNamesText = featuredNames.length > 1
+    ? `${featuredNames.slice(0, -1).join(", ")} e ${featuredNames[featuredNames.length - 1]}`
+    : featuredNames[0] ?? "";
 
   function changeMemberCount(nextCount: number) {
     const safeCount = Math.min(MAX_MEMBERS, Math.max(MIN_MEMBERS, nextCount));
@@ -426,9 +430,25 @@ export default function QuizFunnel() {
           <div className={`${styles.content} ${styles.offer}`}>
             <p className={styles.eyebrow}>{familyLabel ? `Uma canção para a ${familyLabel}` : "Uma canção só de vocês"}</p>
             <h1 id="quiz-title" className={styles.title}>Vamos surpreender todo mundo no dia 25!</h1>
+            <Image
+              className={styles.offerBanner}
+              src="/Personalized Christmas Song Banner.webp"
+              alt="Música de Natal personalizada e prévia do aplicativo para ouvir e baixar a canção."
+              width={1774}
+              height={887}
+              sizes="(max-width: 620px) 100vw, 532px"
+            />
             <p className={styles.description}>
               Uma música de Natal personalizada de até 2 minutos, criada com {memberCount > 1 ? "os nomes e detalhes" : "o nome"} que você compartilhou.
             </p>
+            {featuredNames.length > 0 && (
+              <div className={styles.offerMoment}>
+                <span className={styles.offerMomentIcon} aria-hidden="true">♪</span>
+                <p>
+                  <strong>{featuredNamesText}</strong> {featuredNames.length === 1 ? "vai amar" : "vão amar"} ouvir {featuredNames.length === 1 ? "seu nome" : "seus nomes"} nessa música de Natal quando você tocar no dia 25.
+                </p>
+              </div>
+            )}
             <div className={styles.offerCard}>
               <p className={styles.offerLabel}>Música de Natal personalizada</p>
               <p className={styles.offerOriginalPrice}>De <del>R$ 39,90</del></p>
@@ -449,7 +469,7 @@ export default function QuizFunnel() {
                 </li>
               </ul>
               <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => void openCheckout()} disabled={checkoutBusy}>
-                {checkoutBusy ? "Preparando checkout..." : "Criar minha música Agora"}
+                {checkoutBusy ? "Preparando checkout..." : "Baixa minha musica agora"}
               </button>
               <p className={styles.offerDeliveryNote}>Você recebe no seu e-mail e baixa no seu celular com 1 clique.</p>
               {checkoutError && <p className={styles.error} role="alert">{checkoutError}</p>}
