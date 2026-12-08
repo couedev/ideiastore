@@ -13,7 +13,7 @@ declare global {
 }
 
 function isTrackedPath(pathname: string) {
-  return ["/funil", "/atividadesbilateral"].includes(pathname);
+  return ["/", "/funil", "/atividadesbilateral"].includes(pathname);
 }
 
 export default function MetaPixel() {
