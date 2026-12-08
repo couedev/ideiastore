@@ -424,17 +424,14 @@ export default function QuizFunnel() {
 
         {screen === "offer" && (
           <div className={`${styles.content} ${styles.offer}`}>
-            <p className={styles.eyebrow}>Uma canção só de vocês</p>
-            <h1 id="quiz-title" className={styles.title}>
-              {familyLabel
-                ? `${names[0]?.trim()}, a música da ${familyLabel} está quase pronta pra você baixar!`
-                : `${names[0]?.trim()}, a história da sua família pode virar música.`}
-            </h1>
+            <p className={styles.eyebrow}>{familyLabel ? `Uma canção para a ${familyLabel}` : "Uma canção só de vocês"}</p>
+            <h1 id="quiz-title" className={styles.title}>Vamos surpreender todo mundo no dia 25!</h1>
             <p className={styles.description}>
               Uma música de Natal personalizada de até 2 minutos, criada com {memberCount > 1 ? "os nomes e detalhes" : "o nome"} que você compartilhou.
             </p>
             <div className={styles.offerCard}>
               <p className={styles.offerLabel}>Música de Natal personalizada</p>
+              <p className={styles.offerOriginalPrice}>De <del>R$ 39,90</del></p>
               <div className={styles.offerPrice}><small>R$</small><strong>17</strong><span>,00</span></div>
               <p className={styles.offerPayment}>Pagamento único</p>
               <ul className={styles.offerList}>
@@ -452,7 +449,7 @@ export default function QuizFunnel() {
                 </li>
               </ul>
               <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => void openCheckout()} disabled={checkoutBusy}>
-                {checkoutBusy ? "Preparando checkout..." : "Criar minha música por R$ 17"}
+                {checkoutBusy ? "Preparando checkout..." : "Criar minha música Agora"}
               </button>
               <p className={styles.offerDeliveryNote}>Você recebe no seu e-mail e baixa no seu celular com 1 clique.</p>
               {checkoutError && <p className={styles.error} role="alert">{checkoutError}</p>}
