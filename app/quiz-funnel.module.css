@@ -164,6 +164,7 @@
 .namePills span { padding: 8px 12px; border: 1px solid #E9E1D4; border-radius: 999px; background: #FFFFFFA6; color: #48574D; font-size: 11px; font-weight: 700; }
 
 .offer { text-align: center; }
+.offerCreatorName { display: block; margin-bottom: 8px; color: var(--accent); font-size: .72em; line-height: 1.15; letter-spacing: -.5px; }
 .offerBanner { display: block; width: 100%; height: auto; margin: 18px auto 0; }
 .offerMoment { display: flex; align-items: center; gap: 12px; margin: 18px auto 0; padding: 12px 14px; border: 1px solid #EAD7D5; border-radius: 14px; background: #FEF8F4; text-align: left; }
 .offerMomentIcon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: #F7E6E5; color: var(--accent); font-size: 25px; line-height: 1; }

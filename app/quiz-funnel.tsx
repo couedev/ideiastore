@@ -7,6 +7,13 @@ import styles from "./quiz-funnel.module.css";
 type QuizScreen = "welcome" | "count" | "names" | "details" | "family" | "loading" | "offer";
 
 const checkoutUrl = "https://pay.sereja.com.br/checkout/KYaHLU_M";
+const offerAudioSrc = "/audios-funil/etapa%20de%20oferta%20natalina.webm";
+const stageAudioFiles = {
+  count: "/audios-funil/etapa%2001%20-%20numero%20de%20pessoas.mp3",
+  names: "/audios-funil/etapa%2002%20-%20colocar%20o%20nome%20dos%20integrantes.mp3",
+  details: "/audios-funil/etapa%2003%20-%20descri%C3%A7%C3%A3o%20dos%20integrantes.webm",
+  detailsFallback: "/audios-funil/etapa%2003%20-%20descri%C3%A7%C3%A3o%20dos%20integrantes.mp3",
+};
 
 const MIN_MEMBERS = 1;
 const MAX_MEMBERS = 12;
@@ -30,8 +37,79 @@ export default function QuizFunnel() {
   const [error, setError] = useState("");
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
+  const stageAudioRef = useRef<HTMLAudioElement | null>(null);
+  const offerAudioRef = useRef<HTMLAudioElement | null>(null);
   const checkoutInProgress = useRef(false);
   const checkoutAbort = useRef<AbortController | null>(null);
+
+  function playStageAudio(nextScreen: QuizScreen) {
+    const audio = stageAudioRef.current;
+    if (!audio) return;
+
+    const source = nextScreen === "count"
+      ? stageAudioFiles.count
+      : nextScreen === "names"
+        ? stageAudioFiles.names
+        : nextScreen === "details"
+          ? stageAudioFiles.details
+          : null;
+
+    audio.pause();
+    audio.onerror = null;
+    if (!source) {
+      audio.removeAttribute("src");
+      audio.load();
+      return;
+    }
+
+    const fallbackToMp3 = nextScreen === "details";
+    let fallbackStarted = false;
+    const playFallback = () => {
+      if (!fallbackToMp3 || fallbackStarted) return;
+      fallbackStarted = true;
+      audio.onerror = null;
+      audio.src = stageAudioFiles.detailsFallback;
+      audio.load();
+      const playAttempt = audio.play();
+      if (playAttempt) void playAttempt.catch(() => {});
+    };
+
+    if (fallbackToMp3) audio.onerror = playFallback;
+    audio.src = source;
+    audio.load();
+    const playAttempt = audio.play();
+    if (playAttempt) {
+      void playAttempt.catch((playError: unknown) => {
+        if (playError instanceof DOMException && playError.name === "NotSupportedError") {
+          playFallback();
+        }
+      });
+    }
+  }
+
+  function goToScreen(nextScreen: QuizScreen) {
+    playStageAudio(nextScreen);
+    setScreen(nextScreen);
+  }
+
+  useEffect(() => {
+    const audio = offerAudioRef.current;
+    if (!audio) return;
+
+    if (screen === "family") {
+      audio.preload = "auto";
+      audio.load();
+    } else if (screen === "offer") {
+      audio.preload = "auto";
+      audio.currentTime = 0;
+      const playAttempt = audio.play();
+      if (playAttempt) void playAttempt.catch(() => {});
+      return () => audio.pause();
+    } else if (screen !== "loading") {
+      audio.pause();
+      audio.preload = "none";
+    }
+  }, [screen]);
 
   useEffect(() => {
     if (screen !== "loading") return;
@@ -57,6 +135,7 @@ export default function QuizFunnel() {
   const namesReady = resizeValues(names, memberCount).every((name) => name.trim().length > 0);
   const detailReady = Boolean(details[personIndex]?.trim());
   const featuredNames = names.slice(1, 4).map((name) => name.trim()).filter(Boolean);
+  const hasMoreFeaturedNames = names.slice(4).some((name) => name.trim().length > 0);
   const featuredNamesText = featuredNames.length > 1
     ? `${featuredNames.slice(0, -1).join(", ")} e ${featuredNames[featuredNames.length - 1]}`
     : featuredNames[0] ?? "";
@@ -77,23 +156,24 @@ export default function QuizFunnel() {
       checkoutAbort.current = null;
       checkoutInProgress.current = false;
       setCheckoutBusy(false);
-      setScreen("family");
+      goToScreen("family");
       setCheckoutError("");
     } else if (screen === "family") {
       if (memberCount > 1) {
-        setScreen("details");
+        goToScreen("details");
         setPersonIndex(memberCount - 1);
       } else {
-        setScreen("names");
+        goToScreen("names");
       }
     } else if (screen === "details" && personIndex > 1) {
+      playStageAudio("details");
       setPersonIndex((current) => current - 1);
     } else if (screen === "details") {
-      setScreen("names");
+      goToScreen("names");
     } else if (screen === "names") {
-      setScreen("count");
+      goToScreen("count");
     } else if (screen === "count") {
-      setScreen("welcome");
+      goToScreen("welcome");
     }
   }
 
@@ -108,7 +188,7 @@ export default function QuizFunnel() {
     setDetails((current) => ["", ...resizeValues(current, memberCount).slice(1)]);
     setPersonIndex(1);
     setError("");
-    setScreen(memberCount > 1 ? "details" : "family");
+    goToScreen(memberCount > 1 ? "details" : "family");
   }
 
   function continueWithDetails() {
@@ -119,21 +199,22 @@ export default function QuizFunnel() {
 
     setError("");
     if (personIndex < memberCount - 1) {
+      playStageAudio("details");
       setPersonIndex((current) => current + 1);
       return;
     }
 
-    setScreen("family");
+    goToScreen("family");
   }
 
   function continueWithFamilyName() {
     setFamilyName((current) => current.trim());
-    setScreen("loading");
+    goToScreen("loading");
   }
 
   function skipFamilyName() {
     setFamilyName("");
-    setScreen("loading");
+    goToScreen("loading");
   }
 
   function updateName(index: number, value: string) {
@@ -204,6 +285,8 @@ export default function QuizFunnel() {
 
   return (
     <main className={styles.screen}>
+      <audio ref={stageAudioRef} preload="auto" aria-hidden="true" hidden />
+      <audio ref={offerAudioRef} src={offerAudioSrc} preload="none" aria-hidden="true" hidden />
       <section className={styles.shell} aria-labelledby="quiz-title">
         <header className={styles.header}>
           <div className={styles.brand}>
@@ -255,7 +338,7 @@ export default function QuizFunnel() {
             <p className={styles.description}>
               Conte um pouquinho sobre quem faz parte da sua família. Vamos transformar essas histórias em uma lembrança musical especial.
             </p>
-            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => setScreen("count")}>
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => goToScreen("count")}>
               Começar
             </button>
             <p className={styles.reassurance}>Feita para celebrar quem você ama</p>
@@ -294,7 +377,7 @@ export default function QuizFunnel() {
             </div>
             <p className={styles.counterHint}>Você pode incluir de {MIN_MEMBERS} a {MAX_MEMBERS} pessoas.</p>
 
-            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => { setError(""); setScreen("names"); }}>
+            <button className={`${styles.primaryButton} natal-shinne`} type="button" onClick={() => { setError(""); goToScreen("names"); }}>
               Continuar
             </button>
           </div>
@@ -429,7 +512,10 @@ export default function QuizFunnel() {
         {screen === "offer" && (
           <div className={`${styles.content} ${styles.offer}`}>
             <p className={styles.eyebrow}>{familyLabel ? `Uma canção para a ${familyLabel}` : "Uma canção só de vocês"}</p>
-            <h1 id="quiz-title" className={styles.title}>Vamos surpreender todo mundo no dia 25!</h1>
+            <h1 id="quiz-title" className={styles.title}>
+              <span className={styles.offerCreatorName}>{names[0]?.trim()},</span>
+              Vamos surpreender todo mundo no dia 25!
+            </h1>
             <Image
               className={styles.offerBanner}
               src="/Personalized Christmas Song Banner.webp"
@@ -445,7 +531,7 @@ export default function QuizFunnel() {
               <div className={styles.offerMoment}>
                 <span className={styles.offerMomentIcon} aria-hidden="true">♪</span>
                 <p>
-                  <strong>{featuredNamesText}</strong> {featuredNames.length === 1 ? "vai amar" : "vão amar"} ouvir {featuredNames.length === 1 ? "seu nome" : "seus nomes"} nessa música de Natal quando você tocar no dia 25.
+                  <strong>{featuredNamesText}</strong>{hasMoreFeaturedNames ? " e todos os outros" : ""} {featuredNames.length === 1 ? "vai amar" : "vão amar"} ouvir {featuredNames.length === 1 ? "seu nome" : "seus nomes"} nessa música de Natal quando você tocar no dia 25.
                 </p>
               </div>
             )}
