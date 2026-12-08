@@ -7,6 +7,7 @@ import styles from "./quiz-funnel.module.css";
 type QuizScreen = "welcome" | "count" | "names" | "details" | "family" | "loading" | "offer";
 
 const checkoutUrl = "https://pay.sereja.com.br/checkout/KYaHLU_M";
+const checkoutUtmParams = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id"] as const;
 const offerAudioSrc = "/audios-funil/etapa%20de%20oferta%20natalina.webm";
 const stageAudioFiles = {
   count: "/audios-funil/etapa%2001%20-%20numero%20de%20pessoas.mp3",
@@ -248,6 +249,7 @@ export default function QuizFunnel() {
     const controller = new AbortController();
     checkoutAbort.current = controller;
     let navigating = false;
+    const campaignParams = new URLSearchParams(window.location.search);
 
     try {
       const response = await fetch("/api/musica-natal/rascunho", {
@@ -267,6 +269,10 @@ export default function QuizFunnel() {
       }
 
       const destination = new URL(checkoutUrl);
+      for (const key of checkoutUtmParams) {
+        const value = campaignParams.get(key);
+        if (value) destination.searchParams.set(key, value);
+      }
       destination.searchParams.set("external_ref", result.externalRef);
       window.location.assign(destination.toString());
       navigating = true;
