@@ -56,7 +56,7 @@ export default function QuizFunnel() {
   const detailPlaceholder = `Ex.: ${currentName} sempre anima os encontros da família com seu bom humor.`;
   const namesReady = resizeValues(names, memberCount).every((name) => name.trim().length > 0);
   const detailReady = Boolean(details[personIndex]?.trim());
-  const featuredNames = names.slice(0, 3).map((name) => name.trim()).filter(Boolean);
+  const featuredNames = names.slice(1, 4).map((name) => name.trim()).filter(Boolean);
   const featuredNamesText = featuredNames.length > 1
     ? `${featuredNames.slice(0, -1).join(", ")} e ${featuredNames[featuredNames.length - 1]}`
     : featuredNames[0] ?? "";
