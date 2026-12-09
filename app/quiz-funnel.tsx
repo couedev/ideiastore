@@ -1,13 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import { MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import exitStyles from "./quiz-exit-whatsapp.module.css";
 import styles from "./quiz-funnel.module.css";
 
 type QuizScreen = "welcome" | "count" | "names" | "details" | "family" | "loading" | "offer";
 
 const checkoutUrl = "https://pay.sereja.com.br/checkout/KYaHLU_M";
 const checkoutUtmParams = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id"] as const;
+const whatsappUrl = `https://wa.me/558599081516?text=${encodeURIComponent("Olá! Acabei de passar pelo quiz da música de Natal personalizada e tenho uma dúvida antes de comprar. Podem me ajudar?")}`;
 const offerAudioSrc = "/audios-funil/etapa%20de%20oferta%20natalina.webm";
 const stageAudioFiles = {
   count: "/audios-funil/etapa%2001%20-%20numero%20de%20pessoas.mp3",
@@ -38,8 +41,11 @@ export default function QuizFunnel() {
   const [error, setError] = useState("");
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
+  const [exitOpen, setExitOpen] = useState(false);
   const stageAudioRef = useRef<HTMLAudioElement | null>(null);
   const offerAudioRef = useRef<HTMLAudioElement | null>(null);
+  const exitDialogRef = useRef<HTMLDialogElement>(null);
+  const exitPrompted = useRef(false);
   const checkoutInProgress = useRef(false);
   const checkoutAbort = useRef<AbortController | null>(null);
 
@@ -118,6 +124,32 @@ export default function QuizFunnel() {
     return () => window.clearTimeout(timeout);
   }, [screen]);
 
+  useEffect(() => {
+    if (screen !== "offer") return;
+    const guardKey = "__musicaNatalOfferExitGuard";
+
+    if (!window.history.state?.[guardKey]) {
+      window.history.pushState({ ...window.history.state, [guardKey]: true }, "", window.location.href);
+    }
+
+    function handleBack(event: PopStateEvent) {
+      if (window.location.pathname !== "/" || event.state?.[guardKey] || exitPrompted.current) return;
+      exitPrompted.current = true;
+      offerAudioRef.current?.pause();
+      setExitOpen(true);
+    }
+
+    window.addEventListener("popstate", handleBack);
+    return () => window.removeEventListener("popstate", handleBack);
+  }, [screen]);
+
+  useEffect(() => {
+    const dialog = exitDialogRef.current;
+    if (!dialog) return;
+    if (exitOpen && !dialog.open) dialog.showModal();
+    if (!exitOpen && dialog.open) dialog.close();
+  }, [exitOpen]);
+
   const stepCount = memberCount + 3;
   const currentStep = screen === "count" ? 1
     : screen === "names" ? 2
@@ -175,6 +207,15 @@ export default function QuizFunnel() {
       goToScreen("count");
     } else if (screen === "count") {
       goToScreen("welcome");
+    }
+  }
+
+  function leaveOffer() {
+    setExitOpen(false);
+    if (window.history.length > 2) {
+      window.history.back();
+    } else {
+      window.location.replace("/");
     }
   }
 
@@ -569,6 +610,33 @@ export default function QuizFunnel() {
           </div>
         )}
       </section>
+      <dialog
+        ref={exitDialogRef}
+        className={exitStyles.dialog}
+        aria-labelledby="quiz-exit-title"
+        aria-describedby="quiz-exit-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          leaveOffer();
+        }}
+      >
+        <div className={exitStyles.icon}><MessageCircle size={26} aria-hidden="true" /></div>
+        <p className={exitStyles.eyebrow}>Estamos aqui para ajudar</p>
+        <h2 id="quiz-exit-title">Espera, ficou alguma dúvida?</h2>
+        <p id="quiz-exit-description" className={exitStyles.description}>
+          Quer saber mais sobre sua música de Natal? Chama a gente no WhatsApp e vamos te ajudar.
+        </p>
+        <a
+          className={exitStyles.whatsappButton}
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setExitOpen(false)}
+        >
+          <MessageCircle size={19} aria-hidden="true" /> Mandar mensagem
+        </a>
+        <button className={exitStyles.leaveButton} type="button" onClick={leaveOffer}>Quero sair</button>
+      </dialog>
     </main>
   );
 }

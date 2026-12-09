@@ -1,0 +1,109 @@
+.dialog {
+  width: min(calc(100% - 32px), 420px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 30px 28px 24px;
+  border: 1px solid #e9dcd2;
+  border-radius: 24px;
+  background: #fffefa;
+  box-shadow: 0 30px 80px #263a3252;
+  color: #263a32;
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+
+.dialog::backdrop {
+  background: #17261fb8;
+  backdrop-filter: blur(4px);
+}
+
+.icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin: 0 auto 17px;
+  border-radius: 18px;
+  background: #e9f7ed;
+  color: #23854a;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: #a51f32;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: clamp(25px, 6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+  line-height: 1.15;
+}
+
+.description {
+  margin: 14px auto 0;
+  color: #716b61;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.whatsappButton {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 25px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #1fa855;
+  box-shadow: 0 10px 22px #1fa85535;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.whatsappButton:hover { background: #188b46; transform: translateY(-1px); }
+
+.leaveButton {
+  margin-top: 15px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: #817a70;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.leaveButton:hover { color: #a51f32; text-decoration: underline; }
+
+.whatsappButton:focus-visible,
+.leaveButton:focus-visible { outline: 3px solid #a51f3270; outline-offset: 3px; }
+
+@media (max-width: 540px) {
+  .dialog {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 12px);
+    margin: 0;
+    padding: 27px 24px max(20px, env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsappButton { transition: none; }
+}
